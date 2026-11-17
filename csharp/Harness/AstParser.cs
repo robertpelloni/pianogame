@@ -40,7 +40,8 @@ namespace Harness
             var usings = root.DescendantNodes().OfType<UsingDirectiveSyntax>();
             foreach (var u in usings)
             {
-                fileMap.Dependencies.Add(new Dependency { Path = u.Name.ToString() });
+                if (u.Name != null)
+                    fileMap.Dependencies.Add(new Dependency { Path = u.Name.ToString() });
             }
 
             // Extract classes
