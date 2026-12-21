@@ -23,6 +23,7 @@ import { UserSettingsEngine } from "./user_settings";
 import { MidiDeviceManager } from "./midi_device";
 import { SongLibraryEngine } from "./song_library";
 import { TextOverlayEngine, TextOverlayOptions } from "./text_overlay";
+import { AstWatcher } from "./ast_watcher";
 
 /**
  * Unified Single-Page Web Dashboard Server for the Ultimate Agentic Coding Harness.
@@ -42,6 +43,7 @@ export function createDashboardServer(port: number = 8080) {
   const emailDispatcher = new EmailDispatcher();
   const sqliteProvider = new SqliteStoreProvider();
   const adaptiveRouter = new AdaptiveLlmRouter();
+  const astWatcher = new AstWatcher();
 
   // SSE client connections
   const sseClients: http.ServerResponse[] = [];
@@ -310,6 +312,41 @@ export function createDashboardServer(port: number = 8080) {
     if (url.pathname === "/api/sqlite/metrics") {
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify(sqliteProvider.getMetrics()));
+    }
+
+    // AST Watcher status endpoint (tracked graph nodes + recent events)
+    if (url.pathname === "/api/ast/watcher/status") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({
+        status: "ok",
+        trackedFiles: astWatcher.getGraph().length,
+        graph: astWatcher.getGraph(),
+        events: astWatcher.getEvents(),
+      }));
+    }
+
+    // AST Watcher incremental sync endpoint (one poll pass over a directory)
+    if (url.pathname === "/api/ast/watcher/sync" && req.method === "POST") {
+      let body = "";
+      req.on("data", chunk => { body += chunk; });
+      req.on("end", () => {
+        try {
+          const payload = JSON.parse(body || "{}");
+          const dirPath = path.resolve(__dirname, payload.dir || ".");
+          const report = astWatcher.pollForChanges(dirPath);
+          broadcastEvent("log", {
+            timestamp: new Date().toISOString(),
+            source: "AstWatcher",
+            message: `Incremental AST sync of ${dirPath}: ${report.updated} updated, ${report.unchanged} unchanged, ${report.removed} removed, ${report.errors} errors.`
+          });
+          res.writeHead(200, { "Content-Type": "application/json" });
+          return res.end(JSON.stringify({ status: "ok", directory: dirPath, report }));
+        } catch (err: any) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          return res.end(JSON.stringify({ error: err.message }));
+        }
+      });
+      return;
     }
 
     // Email / Notification dispatch endpoint

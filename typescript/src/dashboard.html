@@ -94,6 +94,14 @@
       <div style="margin-top: 12px;">
         <pre id="astOutput">AST Parser ready...</pre>
       </div>
+      <div style="margin-top: 12px; font-size: 0.85rem; color: var(--text-muted);">
+        Incremental watcher: <strong id="watcherSummary">unknown</strong>
+      </div>
+      <button class="btn" onclick="checkWatcherStatus()" title="Shows tracked files and recent watcher events.">Watcher Status</button>
+      <button class="btn" onclick="syncWatcher()" title="Runs one incremental watcher pass over the dashboard directory.">Sync Watcher</button>
+      <div style="margin-top: 12px;">
+        <pre id="watcherOutput">Watcher idle...</pre>
+      </div>
     </section>
 
     <!-- Supervisor & System Tray Card -->
@@ -507,6 +515,28 @@
       });
       const data = await res.json();
       document.getElementById('astOutput').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function checkWatcherStatus() {
+      const res = await fetch('/api/ast/watcher/status');
+      const data = await res.json();
+      document.getElementById('watcherOutput').textContent = JSON.stringify(data, null, 2);
+      if (data.trackedFiles !== undefined) {
+        document.getElementById('watcherSummary').textContent = `${data.trackedFiles} files tracked`;
+      }
+    }
+
+    async function syncWatcher() {
+      const res = await fetch('/api/ast/watcher/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dir: '.' })
+      });
+      const data = await res.json();
+      document.getElementById('watcherOutput').textContent = JSON.stringify(data, null, 2);
+      if (data.report !== undefined) {
+        document.getElementById('watcherSummary').textContent = `${data.report.updated} updated, ${data.report.unchanged} unchanged`;
+      }
     }
 
     async function checkSupervisor() {
