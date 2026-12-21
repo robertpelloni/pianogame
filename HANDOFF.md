@@ -19,3 +19,10 @@
 ## Next Steps for Successor Models
 1. Implement incremental live AST filesystem watcher synchronization.
 2. Build native desktop packaging bundle (Tauri/Wry).
+
+## Audit 2026-12-20 (sandbox-blocked pass)
+* Environment: PowerShell + workflow subagents refused (`windows_elevated setup_required`); no shell, builds, Edge CDP, or commits possible. File tools only.
+* Gap extraction: AST watcher backend + dashboard UI both exist (TS/Go `pollForChanges`, `/api/ast/watcher/status|sync`, AST-card buttons). No missing-UI gap. Remaining work is live verification probes only.
+* Parity-first UI holds: single unified dashboard surface confirmed; no Simple/Advanced split found.
+* Blocker for successor: restore elevated sandbox users, then run `go test ./go/llmapi/ -run TestAstWatcher`, `tsc --noEmit`, `./scripts/build_and_verify_all.sh`, and close the TODO watcher item.
+* Update 2026-12-21: escalated shell restored. `go test ./llmapi/ -run TestAstWatcher` PASS (`ok harness/llmapi`), `npx tsc --noEmit` clean (after reinstalling `typescript@5.9.3`), `tsx src/test_ast_watcher.ts` PASS. Edge CDP `:9222` probe denied in headless run (egress approval unavailable) — E2E crawl still unverified.

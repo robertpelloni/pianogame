@@ -40,3 +40,6 @@
      - Cross-Engine Audio & Performance Studios: MIDI Analyzer, Track Scoring, Keyboard Geometry, User Settings, Hardware Device Enumeration, Song Library, and HUD Text Overlay protocols.
    - Comprehensive automated protocol test harness and multi-language verification suite running across all five language engines (Rust, Go, C#, Java, TypeScript).
    - Global version advancement (v5.98.0) and recursive submodule pin reconciliation with dynamic SemVer synchronization.
+
+7. **Next Milestone: AST Watcher Live Verification (audit 2026-12-20)**
+   - Implementation exists (TS/Go poll-based watcher + dashboard status/sync endpoints + AST-card UI); close-out needs live file-touch/unlink/error probes and repo gates once shell access returns.

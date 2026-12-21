@@ -58,3 +58,4 @@
 - [x] Execute automated protocol validation and multi-engine integration checks across all 5 language runtimes.
 - [x] Advance global version to v5.98.0 and reconcile submodule dependency pins.
 - [ ] Implement incremental live AST filesystem watcher synchronization.
+  - Audit 2026-12-20: TS (`typescript/src/ast_watcher.ts`) + Go (`go/llmapi/ast_watcher.go`) poll-based sync exists; dashboard endpoints `/api/ast/watcher/status` + `/api/ast/watcher/sync` and AST-card Watcher Status/Sync UI exist. Verified 2026-12-21: `go test -run TestAstWatcher` PASS, `tsc --noEmit` clean, `tsx test_ast_watcher.ts` PASS. Remaining: Edge CDP E2E crawl (egress denied headless) + full `build_and_verify_all.sh`.
