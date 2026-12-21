@@ -162,6 +162,32 @@ export class AstWatcher {
     return report;
   }
 
+  /**
+   * Opt-in live driver: polls dirPath every intervalMs and forwards each
+   * report to onReport. Returns a stop function. Manual pollForChanges
+   * remains the default; this only drives the same pass on a timer so the
+   * dashboard "live sync" wording has a real auto path without changing
+   * existing semantics.
+   */
+  public startAutoSync(
+    dirPath: string,
+    intervalMs = 5000,
+    onReport?: (report: AstWatcherSyncReport) => void,
+  ): () => void {
+    const timer = setInterval(() => {
+      try {
+        const report = this.pollForChanges(dirPath);
+        if (onReport) {
+          onReport(report);
+        }
+      } catch {
+        // Per-file errors are already isolated in pollForChanges; a timer
+        // tick must never throw.
+      }
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }
+
   public getRecord(filePath: string): AstWatcherFileRecord | undefined {
     return this.records.get(filePath);
   }

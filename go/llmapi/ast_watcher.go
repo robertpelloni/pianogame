@@ -1,6 +1,7 @@
 package llmapi
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -180,6 +181,31 @@ func (w *AstWatcher) PollForChanges(dirPath string) AstWatcherSyncReport {
 		}
 	}
 	return report
+}
+
+// StartAutoSync is the opt-in live driver: it polls dirPath every interval
+// in the background and forwards each report to onReport. Manual
+// PollForChanges remains the default; this only drives the same pass on a
+// ticker so supervisor or dashboard hosts have a real auto path. The
+// returned stop function cancels the loop.
+func (w *AstWatcher) StartAutoSync(ctx context.Context, dirPath string, interval time.Duration, onReport func(AstWatcherSyncReport)) context.CancelFunc {
+	child, cancel := context.WithCancel(ctx)
+	go func() {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-child.Done():
+				return
+			case <-ticker.C:
+				report := w.PollForChanges(dirPath)
+				if onReport != nil {
+					onReport(report)
+				}
+			}
+		}
+	}()
+	return cancel
 }
 
 // GetRecord returns the record for one file, or nil when untracked.

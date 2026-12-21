@@ -99,6 +99,7 @@
       </div>
       <button class="btn" onclick="checkWatcherStatus()" title="Shows tracked files and recent watcher events.">Watcher Status</button>
       <button class="btn" onclick="syncWatcher()" title="Runs one incremental watcher pass over the dashboard directory.">Sync Watcher</button>
+      <button class="btn" id="watcherAutoBtn" onclick="toggleWatcherAutoSync()" title="Toggles automatic watcher sync every 5 seconds using the same incremental pass.">Auto Sync: Off</button>
       <div style="margin-top: 12px;">
         <pre id="watcherOutput">Watcher idle...</pre>
       </div>
@@ -537,6 +538,20 @@
       if (data.report !== undefined) {
         document.getElementById('watcherSummary').textContent = `${data.report.updated} updated, ${data.report.unchanged} unchanged`;
       }
+    }
+
+    let watcherAutoTimer = null;
+    async function toggleWatcherAutoSync() {
+      const btn = document.getElementById('watcherAutoBtn');
+      if (watcherAutoTimer) {
+        clearInterval(watcherAutoTimer);
+        watcherAutoTimer = null;
+        btn.textContent = 'Auto Sync: Off';
+        return;
+      }
+      btn.textContent = 'Auto Sync: On (5s)';
+      await syncWatcher();
+      watcherAutoTimer = setInterval(syncWatcher, 5000);
     }
 
     async function checkSupervisor() {
