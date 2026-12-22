@@ -681,3 +681,80 @@
   posted per ladder (external send needs unanimous 2-model pass). `8080`
   listener is another app (untouched); own PIDs stopped by session terminate.
   Version stays v5.98.0.
+
+## Read-only pass 35 (Dec 22, /loop directive, shell sandbox unavailable)
+
+- Environment failure this pass: `muse.powershell` refused to start
+  (`windows_elevated setup_required: sandbox users are not ready`) with
+  guidance not to retry; no shell command executed, nothing fabricated.
+  `muse.search`/`muse.read_file` work and carry this pass.
+- Verified by read/search: `VERSION.md` v5.98.0; `PRD.md`/`direction.md`/
+  `stages/stage-1.md` re-read (direction stays non-canonical proposal);
+  `typescript/src` 36 files; `schema/` 19 protocols; `/play` clamp
+  (`rangeMin 60/rangeMax 72`) vs 37-88 geometry stays open;
+  `/samples/` route present with honest 404 (no `typescript/samples/`
+  vendored); `/play` calib/mode/toolbar wiring present; secrets search
+  clean (no values).
+- Portfolio tiers: Tier-1 TS dashboard + `/play` parity slice + watcher;
+  Tier-2 Go supervisor/tray + version discipline + 5-engine parity;
+  Tier-3 playable loop + audio path (`direction.md`/`PRD.md`/`stages/`) +
+  legacy fate (Robert's call).
+- Blocked, not faked: git/submodules, builds/tests, Edge CDP crawl,
+  Muse.ai sweep/debate, commit/push, deploys. No code changes.
+  Version stays v5.98.0.
+
+## Live pass 36 (Dec 22, /loop continued: shell restored via escalation)
+
+- Shell works through per-command `require_escalated` approval; plain shell
+  still `windows_elevated setup_required`.
+- Git sanitization (verified): `origin` + `upstream` (johndpope) fetched;
+  local `master` in sync with `origin/master`; AI branches
+  (`init-agentic-harness-docs-*`, `jules-*`) carry no unique commits over
+  `master` — nothing to merge, nothing stranded; `git submodule status`
+  empty (no submodules); `VERSION.md` M is line-ending-only (known).
+- Checks green: `tsc --noEmit` 0; `version_hook --check` in sync (v5.98.0);
+  `go test -count=1 ./llmapi/ ./supervisor/` ok fresh (not cached);
+  `test_ast_watcher`, `test_track_scoring`, `test_midi_analyzer` all pass
+  (pitch_bend 844/253).
+- Dashboard `:18080` crawl pending: server copy starting, first curl probe
+  000 (booting or loopback refused — re-probing, not claimed).
+- Held per ladder: Muse.ai posts/sweep/debate, `email/dispatch` live probe,
+  deploys, `supervisor/quit`. Version stays v5.98.0.
+
+## Live pass 36 (Dec 22, continued: full E2E green on :18080 + CDP :9222)
+
+- Server note: dashboard binds IPv6 (`::`), so `localhost:18080` works while
+  `127.0.0.1:18080` gets 000. Ownership verified by full command line
+  (`node22/.../tsx ... src/dashboard.ts`, PID 81928); stopped after via
+  session terminate, `:18080` silent with no listener.
+- Full GET matrix live, all green: `/`, `/play`, mcp/tools, rag/search,
+  midi/analyze, keyboard/layout 88-key, settings/get, midi/devices,
+  songs/list (1 song), songs/recent, router/adaptive, desktop/config,
+  sqlite/metrics, ast/watcher/status, supervisor/status, health, play/song
+  (+`?file=test.mid` → `requested`/`fallback:true`, real title
+  `pitch_bend.mid`, 7 notes with hand split); by-design: hud GET 404
+  (POST-only), `samples/60.wav` honest 404 (unvendored), malformed sample
+  400, bogus route 404; SSE `/api/events` 200 `text/event-stream`.
+- POST roundtrips (non-destructive, cleaned): scoring 8/2/1/5 → 85.5% B
+  (then cleaned shape re-check: wrong keys compute defaults, observed);
+  settings same-value + volume:80 roundtrip; hud POST ok; prompt/render
+  valid → 200 rendered, string-template → clean 400, template-without-
+  params → clean 400 (note: literal `{{...}}` in a shell command string is
+  eaten by the transport — verified via file body instead; not a server
+  defect); memory QA-key write → read → `cleaned`; router openai →
+  gpt-4o; orchestrator consensus; cdp/navigate simulated; worktree/race
+  simulated completed; watcher sync `scanned:37 updated:0 errors:0`.
+  `email/dispatch` NOT posted (held).
+- Watcher probe live: scratch `.ts` add → `scanned:38`; delete →
+  `scanned:37`; zero errors; probe file removed.
+- Edge CDP `:9222` verified (`Edg/159.0.4402.70`, Protocol 1.3): audit tab
+  opened via PUT `json/new` → `localhost:18080/play`, rendered title read
+  back live `PianoGame — Play (Wait / Play-along)`, tab closed after
+  (absent from list). Existing user tabs untouched; Muse tab present.
+  No Runtime/Log listeners (no WS harness); console verdict by static
+  evidence (correct title, zero 5xx) + full `/play` source re-read (14
+  wired toolbar buttons, selects, file input, end panel).
+- Muse.ai sweep + multi-model debate HELD per ladder (external send needs
+  automated checks + unanimous 2+ models; tab presence verified, nothing
+  posted). Deploys HELD. No code changes. Version stays v5.98.0.
+  Queued: commit (HANDOFF only) + push.
