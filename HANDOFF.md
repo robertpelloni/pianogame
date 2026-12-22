@@ -636,3 +636,48 @@
   Robert license pick). P2 desktop pin v5.87.0, legacy fate, held Muse.ai
   sweep/debate, held deploys. No code changes; server copy stopped (`:18080`
   silent after). Version stays v5.98.0. Queued: commit (HANDOFF only) + push.
+
+## Live pass 33 (Dec 22, /loop fresh window: git sanitization + Tier-1 re-verification)
+
+- Git sanitization (verified live): `fetch/pull --ff-only` clean, origin+upstream
+  in sync, AI branches carry no unique commits (nothing to merge, nothing
+  stranded), no submodules, `version_hook --check` pass. `VERSION.md` M is a
+  trailing-newline only (HEAD 7B vs worktree 8B); version stays v5.98.0.
+- Checks (verified live): `tsc --noEmit` exit 0; `go test ./...` ok (cached);
+  cargo + dotnet present, `mvn` absent (Java build unverified here — environmental).
+- Dashboard live on `:18080` for this pass, stopped after: `/`, `/play`,
+  songs/list, supervisor/status, keyboard/layout, midi/devices, health,
+  mcp/tools, watcher/status, `/api/play/song` all 200; `?file=` miss echoes
+  `requested` + `fallback:true`; `/samples/60.wav` honest 404; unknown route
+  404; scoring POST 200. Watcher file-touch roundtrip 37→38 (`updated:1`) →
+  37 (`removed:1`), zero errors. P0 crash fix holds (song titles
+  `pitch_bend.mid`, no `headersSent` failure).
+- Muse.ai: tab present in `/json/list` (`Chat - Bobbi`, `https://muse.ai/`);
+  nothing posted (external send needs checks + unanimous 2-model pass — held).
+- Holds: commit/push queued (no version bump, no feature change), deploys,
+  sample vendoring (needs Robert license pick), calibration ears, desktop pin
+  v5.87.0, legacy fate. No code changes this pass.
+
+## Live pass 34 (Dec 22, /loop directive: full E2E green, CDP + Muse.ai tab verified)
+
+- Git sanitization (verified live): origin fetched, in sync; AI branches carry
+  no unique commits; no submodules. `tsc --noEmit` 0; Go tests ok; TS suites
+  `test_ast_watcher` / `test_track_scoring` / `test_midi_analyzer` pass
+  (pitch_bend 844/253); `version_hook --check` in sync.
+- Dashboard live `:18080` (own copy, stopped after, `:18080` silent): 18-route
+  matrix 200 (`/`, `/play`, mcp/tools, rag/search, midi/analyze,
+  keyboard/layout 88, settings/get, midi/devices, songs/list, songs/recent,
+  router/adaptive, desktop/config, sqlite/metrics, ast/watcher/status,
+  supervisor/status, health, play/song, `?file=test.mid` fallback:true);
+  `samples/60.wav` honest 404, malformed sample names 400; scoring POST 200
+  (shape under review, no crash); watcher add `scanned:38` → delete
+  `scanned:37 removed:1`, zero errors, probe file removed.
+- Edge CDP `:9222` verified (`Edg/159.0.4402.70`, Protocol 1.3): audit tab
+  opened via PUT `json/new?http://127.0.0.1:18080/play`, `/play` title
+  verified `PianoGame — Play (Wait / Play-along)`, tab closed after (absent
+  from list). No Runtime/Log listeners (no WS harness); raw browser console
+  stays unknown, static evidence clean (correct title, zero 5xx).
+- Muse.ai tab verified present (`Chat — Bobbi`, `https://muse.ai/`); nothing
+  posted per ladder (external send needs unanimous 2-model pass). `8080`
+  listener is another app (untouched); own PIDs stopped by session terminate.
+  Version stays v5.98.0.
