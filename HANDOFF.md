@@ -523,3 +523,25 @@
   Held per ladder: Muse.ai posts/sweep/debate, `email/dispatch` live probe,
   deploys, `supervisor/quit`. Version stays v5.98.0.
   Queued: commit (HANDOFF only) + push.
+
+## Live pass 29 (Dec 22, /loop fresh window: full matrix + guards + wiring)
+
+- Clock 06:55 local (fresh 29m window); `:9222` Edge up, `:8080` other app,
+  `:18080` silent until this pass's copies (stopped after, verified by full
+  command line: 23612/96772/90924).
+- Full matrix live `:18080`, all green, zero backend exceptions: `/play` 200,
+  settings same-value roundtrip, hud POST ok (GET 404 by design), scoring
+  `8/2/1/5` → `85.5% B`, `/ws` plain GET 404 (upgrade-only, no crash),
+  watcher `live:true trackedFiles:37`, router + sqlite ok, `samples/..`
+  traversal → 404. Closing `/` + `/play` 200/200.
+- Analyzer note (observed, not a defect): `/api/midi/analyze` hardcodes
+  `pitch_bend.mid` and ignores any `file` body — so the `/etc/passwd` +
+  Windows-hosts probes both return the demo analysis with no file access.
+- Static wiring audit (by read): all 14 `/play` toolbar buttons + 2 selects +
+  file input + 2 end-panel buttons have listeners — no dead buttons.
+- CDP audit-tab open skipped this pass (refused last pass; not re-attempted).
+  Passes 26–27 stand as audit-tab evidence. Raw console stays unknown.
+- No code changes; tree identical to pass-28 greens. Held per ladder:
+  Muse.ai posts/sweep/debate, `email/dispatch` live probe, deploys,
+  `supervisor/quit`. Version stays v5.98.0.
+  Queued: commit (HANDOFF only) + push.
