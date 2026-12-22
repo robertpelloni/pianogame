@@ -307,3 +307,23 @@
   environment — and is reported as such, not green.
 - Muse.ai posts, deploys, third-party sends stay held for Robert's
   unanimous pass. Version stays v5.98.0.
+
+## Live pass 20 (Dec 22, /loop cycle: direction gaps filled, checks green, network held)
+
+- Direction wave closed partial: 2/6 children succeeded (B UX/onboarding,
+  F assets/licensing); 4 failed `windows_elevated setup_required`.
+  Gaps filled by read: VISION/PRD/direction/stages/TODO/MEMORY/HANDOFF/
+  VERSION/ROADMAP + secrets scan (clean — only `api_key` field names +
+  docs prose, no values). No game code written this pass.
+- Git sanitization (escalated shell): origin fetched, in sync, no
+  ahead/behind; upstream `johndpope/pianogame` reachable; `VERSION.md`
+  shows line-ending-only M (no content diff); untracked cycle/report
+  notes left in place (never delete user notes). No submodules.
+- Checks green: `tsc --noEmit` 0; Go tests ok (llmapi, supervisor);
+  `version_hook --check` in sync; `test_ast_watcher` /
+  `test_track_scoring` / `test_midi_analyzer` pass.
+- Blocked, not faked: Edge CDP `:9222` + dashboard `:18080` live probe
+  denied in headless run (no approver for loopback); Muse.ai sweep/debate
+  held per ladder (external send needs unanimous 2+ models — nothing
+  posted); commit/push has nothing substantive (line-ending-only M +
+  untracked notes); deploys held. Version stays v5.98.0.
