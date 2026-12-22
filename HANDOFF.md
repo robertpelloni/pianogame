@@ -358,3 +358,32 @@
   dashboard on `:18080` and Edge with `--remote-debugging-port=9222`
   on a separate user-data-dir (existing tabs/profile untouched).
   Version stays v5.98.0.
+
+## Live pass 23 (Dec 22, /loop directive: full E2E green on :18080 + CDP :9222)
+
+- Checks green: `tsc --noEmit` 0; Go tests pass; `version_hook --check`
+  in sync; `test_ast_watcher` / `test_track_scoring` / `test_midi_analyzer`
+  pass (midi: pitch_bend 844 events, 253 bends).
+- Dashboard live on `:18080` (this session's copy, PORT=18080):
+  `/` 200, `/play` 200 (35064B, title PianoGame Play Wait/Play-along),
+  songs/list 200, supervisor/status 200, health 200, keyboard/layout 200,
+  mcp/tools 200, play/song 200 (pitch_bend.mid 7 notes, no-file +
+  ?file fallback), samples/60.wav honest 404. No backend exceptions;
+  closing re-probe `/` + `/play` 200/200 (server survived the crawl).
+- Truthfulness live: health `degraded`, TS healthy, siblings `unreachable`
+  (-1 sentinels); supervisor `trayEnabled unknown`, siblings `unknown`,
+  watcher `live:true trackedFiles:37`; scoring roundtrip 8/2/1 → 85.5% B,
+  malformed → 400.
+- Watcher probe live: scratch `.ts` add → scanned:38 (auto-driver had it,
+  manual updated:0); delete → scanned:37, tracked:37, zero errors;
+  probe file removed. `.tmp` untouched.
+- Edge CDP `:9222` verified (Edg/159.0.4402.70, Protocol 1.3); 33 tabs
+  incl. Muse.ai chat (Chat ??? Bobbi). Audit tab opened via
+  `json/new` → :18080/play, then closed via `json/close`. No Runtime/Log
+  listeners attached (no WS harness); console verdict by static evidence:
+  correct title, zero 5xx, server survived. Raw browser console stays
+  unknown, reported as such.
+- Muse.ai sweep + multi-model debate HELD per ladder (external send needs
+  automated checks + unanimous 2+ models — tab presence verified, nothing
+  posted). Deploys HELD (need unanimous pass + Robert). Commit/push queued
+  below (checks green). Version stays v5.98.0.
