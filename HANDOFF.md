@@ -327,3 +327,14 @@
   held per ladder (external send needs unanimous 2+ models — nothing
   posted); commit/push has nothing substantive (line-ending-only M +
   untracked notes); deploys held. Version stays v5.98.0.
+
+## Live pass 21 (Dec 22, push + CDP re-probe)
+
+- Pushed pass 20: `08ea8da` (`e2c30e7..08ea8da`, `master -> master`).
+  Checks stayed green at push time (tsc 0, Go ok, version hook in sync,
+  3 TS suites pass).
+- Edge CDP re-probe from the denied loopback attempt: escalated
+  `curl.exe` to `:9222`/`:18080` refused by policy (no approver in
+  headless run); `web_fetch` to `:9222/json/version` refused the same
+  way. No route crawl ran this pass; prior live crawl (passes 17–19)
+  stands as reported. Version stays v5.98.0.
