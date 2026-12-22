@@ -471,3 +471,32 @@
   carry no unique commits; no submodules. P1 samples/calib feel; P2 desktop
   pin, legacy fate, held Muse.ai sweep/deploys. Version stays v5.98.0.
   Queued: commit + push (checks green).
+
+## Live pass 27 (Dec 22, /loop Tier-1 exhaustive crawl + prompt/render fix)
+
+- Clock 06:28 local; `:9222` listening (Edge, untouched), `:8080` other app
+  (untouched), `:18080` silent until this pass's copies (stopped after).
+- Full matrix live `:18080`, all green, zero backend exceptions: `/` 200,
+  `/play` 200, events SSE 200 `text/event-stream`, rag/search 3 chunks,
+  midi/analyze pitch_bend 844/253, midi/devices inventory, settings/get +
+  same-value update roundtrip, songs/recent `[]`, hud POST ok (GET 404 by
+  design), router/adaptive balanced→ollama, desktop/config, sqlite/metrics,
+  watcher status `live:true trackedFiles:37` + sync `scanned:37 updated:0`,
+  router openai ok, orchestrator consensus, memory QA-key write→read→cleaned,
+  prompt/render valid 200 + malformed honest 400s, cdp/navigate simulated,
+  worktree/race simulated (no `.worktrees` created), `samples/60.wav` honest
+  404, malformed sample names 400, scoring `8/2/1/5` → `85.5% B`,
+  `?file=test.mid fallback:true`, supervisor/health truthful. Closing `/` +
+  `/play` 200/200 (server survived the crawl).
+- Edge CDP audit: opened `/play` via `json/new` (id `6CF2…`), rendered title
+  verified `PianoGame — Play (Wait / Play-along)`, closed via `json/close`
+  (absent from list after). No Runtime/Log listeners attached (no WS harness);
+  console verdict by static evidence + zero 5xx, reported as such.
+- Fix (verified live on restarted copy): `/api/prompt/render` string
+  `template` now 400s with `payload.template must be an object with a
+  parameters array`; valid render still 200. `tsc --noEmit` 0.
+  Own PIDs verified by full command line before each stop
+  (1308/88576/124648, then 127784/54352/78680); `:18080` silent after.
+- Held per ladder: Muse.ai posts/sweep/debate (tab presence verified,
+  nothing posted), `email/dispatch` live probe, deploys, `supervisor/quit`.
+  Version stays v5.98.0. Queued: commit + push (checks green).

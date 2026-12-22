@@ -136,6 +136,10 @@ export function createDashboardServer(port: number = 8080) {
       req.on("end", () => {
         try {
           const payload = JSON.parse(body || "{}");
+          if (payload.template !== undefined && (typeof payload.template !== "object" || payload.template === null || Array.isArray(payload.template) || !Array.isArray((payload.template as any).parameters))) {
+            res.writeHead(400, { "Content-Type": "application/json" });
+            return res.end(JSON.stringify({ error: "payload.template must be an object with a parameters array" }));
+          }
           const templateDef: PromptTemplateDefinition = payload.template || {
             name: "default_template",
             version: "1.0.0",

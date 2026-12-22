@@ -71,6 +71,10 @@ See `VERSION.md` for the current active version string.
   failed (`TS2304`); hoisted `let wanted` above the `try` and dropped the
   inner duplicate. `tsc` 0, `?file=test.mid` echoes `requested`/`fallback:true`,
   scoring `8/2/1/5` roundtrips `85.5% B`, malformed posts fail honestly.
+* `/api/prompt/render` input validation (live-verified `:18080` this pass):
+  a string `template` fell through to the engine and 400'd with an internal
+  message; now rejected up front with `payload.template must be an object
+  with a parameters array`, valid renders still 200. `tsc` 0.
 
 ## [v5.98.0]
 
