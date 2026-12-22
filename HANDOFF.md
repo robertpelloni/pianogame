@@ -600,3 +600,39 @@
   (no git/builds/tests), Edge CDP crawl + Muse.ai sweep/debate held per
   ladder (nothing posted), commit/push + deploys held. No code changes;
   docs synced (HANDOFF/TODO/ROADMAP/CHANGELOG). Version stays v5.98.0.
+
+## Live pass 32 (Dec 22, exhaustive Edge CDP :9222 leg on :18080, listeners attached)
+
+- Listeners attached live: CDP `Page`/`Runtime`/`Log`/`Network` enabled over
+  WS in a dedicated audit tab (opened via PUT `/json/new`, closed via
+  `/json/close` after; pre-existing user tabs + `CDP Audit Harness` untouched).
+  One crashed probe left a stray `:18080/play` tab behind; verified by URL it
+  was mine and closed it.
+- Route crawl (25 navigations, titles read back live): `/` and `/play`
+  render correct titles; 18 `/api/*` handlers return JSON; by-design
+  statuses confirmed (`hud` GET 404, `samples/60.wav` 404, malformed sample
+  400, `/ws` 404 upgrade-only, bogus route 404). Viewports on `/play`:
+  desktop 1280 (14 toolbar buttons, 13 keys) and mobile 390 both render the
+  correct title; page scrolls full height (850/967).
+- Controls exercised live, zero exceptions: all 14 toolbar buttons flip
+  their labels (Mode/Tempo/Metro/Calib/Loop/A-B/Hands/Labels/Volume/Sustain/
+  Tone/Octave/Restart); song picker loads Ode (4 notes in C5 octave, honest
+  filter); real `pointerdown` on a white key scores Perfect (Note 1→2) and a
+  QWERTY keydown scores Perfect (2→3); mode toggle to play-along verified.
+  MIDI button label read synchronously (async handler) — Web MIDI path stands
+  verified by read.
+- Forms with `[QA-AUDIT-TEST]` payloads, all cleaned: scoring `8/2/1/5` →
+  `85.5% B` (missing-fields shape returns computed defaults, noted as
+  observed); settings same-value roundtrip; HUD POST ok; prompt/render valid
+  shape renders `You are Auditor`, string-template and messageless shapes
+  fail honest 400s; memory QA key written, read back present, overwritten to
+  `cleaned`; SSE 200; `cdp/navigate` simulated 200; `worktree/race` simulated
+  `completed` (earlier empty reply was curl globbing `[]` in my payload, not
+  the server — `--globoff` fixed it). `email/dispatch` NOT probed (held).
+- Console/Network verdict: zero JS exceptions, zero failed requests; 6 Log
+  resource errors are all the by-design 404/400s above; 2 AudioContext
+  autoplay warnings are headless-only (no gesture; real clicks resume audio).
+- P0 none open. P1 calibration feel (needs ears) + unvendored samples (needs
+  Robert license pick). P2 desktop pin v5.87.0, legacy fate, held Muse.ai
+  sweep/debate, held deploys. No code changes; server copy stopped (`:18080`
+  silent after). Version stays v5.98.0. Queued: commit (HANDOFF only) + push.
