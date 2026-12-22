@@ -112,6 +112,7 @@
     let OCTAVE = makeOctave(octaveBase);
     let byMidi = Object.fromEntries(OCTAVE.map((k) => [k.midi, k]));
     let SONG = [...EXERCISES["c-major"].notes];
+    let songTitle = "C-major exercise";
     let pos = 0, perfect = 0, good = 0, missed = 0, combo = 0, maxCombo = 0;
     let firstMissIdx = null;
     let tempoSteps = [0.5, 0.75, 1, 1.25, 1.5], tempoIdx = 2, metroOn = false, metroTimer = null;
@@ -131,8 +132,9 @@
         setHint(`${title}: no notes fit ${noteName(octaveBase)}–${noteName(octaveBase + 12)}. Keeping current song.`);
         return false;
       }
+      songTitle = title;
       handSections = { left: fitted.slice(0, Math.ceil(fitted.length / 2)), right: fitted.slice(Math.ceil(fitted.length / 2)), both: fitted };
-      SONG = handSections[hand] || fitted;
+      SONG = (handSections[hand] && handSections[hand].length ? handSections[hand] : fitted);
       loopA = null; loopB = null; updateAbBtn();
       document.getElementById("songMeta").textContent = `${title}: ${SONG.length} notes (${hand}, ${noteName(octaveBase)} octave)`;
       reset();
@@ -428,7 +430,7 @@
       document.getElementById("octaveBtn").textContent = `Octave: ${names[octaveBase]}`;
       document.getElementById("keyboard").setAttribute("aria-label", `One octave piano keyboard ${names[octaveBase]} to ${noteName(octaveBase + 12)}`);
       const raw = handSections.both.map((m) => m + (octaveBase - prev));
-      setSong(raw, "Transposed exercise");
+      setSong(raw, songTitle);
     }
     document.addEventListener("keydown", (ev) => {
       if (ev.key === " ") { sustainHold = true; ev.preventDefault(); return; }
@@ -539,10 +541,10 @@
     });
     document.getElementById("handBtn").addEventListener("click", (ev) => {
       hand = hand === "both" ? "left" : hand === "left" ? "right" : "both";
-      SONG = handSections[hand] || handSections.both;
+      SONG = (handSections[hand] && handSections[hand].length ? handSections[hand] : handSections.both);
       ev.currentTarget.textContent = `Hands: ${hand}`;
       ev.currentTarget.setAttribute("aria-pressed", String(hand !== "both"));
-      document.getElementById("songMeta").textContent = `${document.getElementById("songSelect").selectedOptions[0].text}: ${SONG.length} notes (${hand})`;
+      document.getElementById("songMeta").textContent = `${songTitle}: ${SONG.length} notes (${hand}, ${noteName(octaveBase)} octave)`;
       reset();
     });
     document.getElementById("songSelect").addEventListener("change", (ev) => {
@@ -597,7 +599,7 @@
       try {
         const notes = parseMidiBuffer(await f.arrayBuffer());
         const fitted = notes.filter((m) => m >= octaveBase && m <= octaveBase + 12);
-        if (fitted.length >= 4) { document.getElementById("songSelect").value = "c-major"; setSong(fitted.slice(0, 32), f.name.replace(/\.midi?$/i, "")); }
+        if (fitted.length >= 4) { const sel = document.getElementById("songSelect"); const label = `Local: ${f.name.replace(/\.midi?$/i, "")}`; let opt = [...sel.options].find((o) => o.value === "local"); if (!opt) { opt = document.createElement("option"); opt.value = "local"; sel.appendChild(opt); } opt.textContent = label; sel.value = "local"; setSong(fitted.slice(0, 32), label); }
         else setHint(`${f.name}: found ${notes.length} notes, ${fitted.length} in ${noteName(octaveBase)} octave. Need 4+. Try Octave shift or another file.`);
       } catch (e) { setHint(`${f.name} could not be parsed as SMF. Using current song.`); }
     });

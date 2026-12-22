@@ -75,6 +75,16 @@ See `VERSION.md` for the current active version string.
   a string `template` fell through to the engine and 400'd with an internal
   message; now rejected up front with `payload.template must be an object
   with a parameters array`, valid renders still 200. `tsc` 0.
+* `/play` parity slice 6 (file-only, UNVERIFIED live): local `.mid` load now
+  adds and selects a `Local: <name>` song option instead of leaving the
+  picker on C-major, so the dropdown names what is actually playing.
+* `/play` parity slice 7 (file-only, UNVERIFIED live): the header keeps the
+  real song title across octave shifts and hand switches (stored
+  `songTitle`, set only on successful `setSong`) instead of resetting to a
+  generic label or the picker text.
+* `/play` parity slice 8 (file-only, UNVERIFIED live): hand-section picks
+  fall back by length, not truthiness, so an empty section can never leave
+  an empty unplayable song behind (full section plays instead).
 
 ## [v5.98.0]
 

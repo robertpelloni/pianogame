@@ -61,7 +61,12 @@
   correctness stays unknown-live (needs ears on real output).
   Browser console-log capture stays unknown (no WS harness here); static
   evidence is clean (correct tab title, zero external URLs, no 5xx).
-  `play_song.ts` has transpose/fit/hand-color helpers.
+  `play_song.ts` has transpose/fit/hand-color helpers. Local `.mid` now
+  selects a `Local: <name>` picker option (file-only, UNVERIFIED live) so the
+  dropdown stays truthful. Header keeps the real title across octave/hand
+  switches via stored `songTitle` (slice 7, file-only, UNVERIFIED live).
+  Hand-section picks fall back by length so no empty unplayable song
+  (slice 8, file-only, UNVERIFIED live).
 - [x] Shell restored (escalated) this pass: git/submodule sanitization done
   (origin+upstream in sync, AI branches carry no unique commits, no submodules);
   `tsc --noEmit` 0, Go tests pass, version_hook in sync, dashboard live

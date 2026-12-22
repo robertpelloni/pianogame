@@ -758,3 +758,122 @@
   automated checks + unanimous 2+ models; tab presence verified, nothing
   posted). Deploys HELD. No code changes. Version stays v5.98.0.
   Queued: commit (HANDOFF only) + push.
+
+## File-only pass 37 (Dec 22, Tier-1 parity slice 6, shell + workflow down)
+
+- Fixed (file-only, UNVERIFIED live): `/play` local `.mid` load adds and
+  selects a `Local: <name>` song option instead of leaving the picker on
+  C-major, so the dropdown names what is actually playing. `songSelect`
+  change handler ignores `local` safely (stays until user picks another).
+- Verified (by read): edited `play.html` line re-read in place; `local`
+  option path has no other `songSelect` consumers to break.
+- Docs synced (file-only): `CHANGELOG.md` Unreleased + `TODO.md` play slice
+  note the local-option path. Version stays v5.98.0.
+- Blocked, not faked: shell `windows_elevated setup_required` (no git,
+  builds, tests, CDP crawl, server probe); workflow children same; Muse.ai
+  sweep/debate, commit/push, deploys held per ladder.
+
+## File-only pass 38 (Dec 22, Tier-1 parity slice 7, shell + workflow down)
+
+- Fixed (file-only, UNVERIFIED live): `/play` header keeps the real song
+  title across octave shifts and hand switches. `songTitle` is stored on
+  successful `setSong` only (failed fits keep the old title);
+  `setOctave` reuses it instead of a generic label and the hand switch
+  renders it with hand + octave, matching the `setSong` format.
+- Verified (by read): all four `play.html` edits re-read in place
+  (`songTitle` declaration, `setSong` store-on-success, `setOctave`
+  reuse, hand-switch meta); no other `songMeta` writers exist to drift.
+- Docs synced (file-only): `CHANGELOG.md` Unreleased + `TODO.md` play slice
+  note slice 7. Version stays v5.98.0.
+- Blocked, not faked: shell `windows_elevated setup_required` (no git,
+  builds, tests, CDP crawl, server probe); workflow children same; Muse.ai
+  sweep/debate, commit/push, deploys held per ladder (not retried this pass).
+
+## File-only pass 39 (Dec 22, Tier-1 parity slice 8, shell + workflow down)
+
+- Fixed (file-only, UNVERIFIED live): hand-section song picks in `/play`
+  (`setSong` + hand switch) fall back by section length instead of array
+  truthiness, so an empty section (only reachable on a 1-note song) plays
+  the full section rather than stranding an empty unplayable song. All
+  shipped songs require 4+ notes, so this is guard-hardening, not a
+  behavior change for current content.
+- Verified (by read): both edited lines re-read in place; `songMeta` has
+  exactly two writers (both consistent); wall-clock check skipped (no shell
+  `date` available this pass).
+- Docs synced (file-only): `CHANGELOG.md` Unreleased + `TODO.md` play slice
+  note slice 8. Version stays v5.98.0.
+- Blocked, not faked: shell `windows_elevated setup_required` (no git,
+  builds, tests, CDP crawl, server probe); workflow children same; Muse.ai
+  sweep/debate, commit/push, deploys held per ladder.
+
+## File-only pass 40 (Dec 22, /loop directive cycle, shell + CDP + server down)
+
+- Context restored by read: VISION/MEMORY/ROADMAP/TODO/DEPLOY/HANDOFF/
+  direction/CHANGELOG/IDEAS re-read; VERSION.md v5.98.0 =
+  typescript/package.json 5.98.0; schema/desktop_container.md pin stays
+  v5.87.0 (needs Robert ruling); route manifest holds in
+  typescript/src/dashboard.ts (/, /play, /api/events, /samples/,
+  26+ /api/*, /ws, 404 fallback); /play single-surface wiring holds,
+  zero TODO/FIXME/stub hits; typescript/samples/ absent so honest 404 +
+  synth fallback is the correct degraded state.
+- Secrets scan clean by search (only api_key/x-api-key field names in
+  Rust + docs prose, no values).
+- Portfolio tiers: Tier-1 TS dashboard + /play parity + watcher live-sync;
+  Tier-2 Go supervisor/tray + version discipline + 5-engine parity;
+  Tier-3 playable loop + audio path (direction/PRD/stages) + legacy fate
+  (Robert's call).
+- Live probes refused, not faked: muse.powershell
+  windows_elevated setup_required (no git/builds/tests/submodules);
+  web_fetch to :9222/json/version + :18080/ refused (no CDP listener,
+  no dashboard server); Muse.ai sweep/debate, email/dispatch probe,
+  commit/push, deploys held per ladder. No code changes.
+  Version stays v5.98.0.
+
+## File-only pass 41 (Dec 22, /loop directive, shell + workflow down)
+
+- Direction wave attempted via muse.workflow (6 parallel research children
+  + PRD synthesis): all 6 children failed generated_child_runtime_error
+  (windows_elevated setup_required, sandbox users not ready); synthesis
+  recorded null evidence, no fabrication. Continuing solo per gamedev rule.
+- Verified by read this pass: VERSION.md v5.98.0 =
+  typescript/package.json 5.98.0; dashboard.ts holds /,
+  /api/events, /api/rag/search, /api/prompt/render, /api/midi/analyze,
+  /api/scoring/evaluate, /api/keyboard/layout, /api/settings/*,
+  /api/midi/devices, /api/songs/*, /api/hud/layout, /api/router/adaptive,
+  /api/desktop/config, /api/sqlite/metrics, /api/ast/watcher/*,
+  /api/email/dispatch, /api/cdp/navigate, /api/worktree/race, /api/health,
+  /api/memory, /api/router, /api/orchestrator, /api/ast,
+  /api/supervisor/status (trayEnabled unknown, siblings unknown, TS running,
+  watcher live/trackedFiles), /play, /samples/ (honest 404), /api/play/song
+  (hoisted wanted, requested/fallback echo); muse.search secrets scan in
+  typescript/src+go+rust/src+schema returned zero value hits.
+- Blocked, not faked: shell windows_elevated setup_required (no git/builds/
+  tests/submodules), Edge CDP crawl + Muse.ai sweep/debate held per ladder
+  (nothing posted), commit/push + deploys held. No code changes.
+  Version stays v5.98.0.
+
+## Live pass 42 (Dec 22, /loop directive: shell restored via escalation, E2E on :18080)
+
+- Shell works through per-command `require_escalated` approval; plain shell
+  still `windows_elevated setup_required`.
+- Git sanitization: `origin` fetched, `master` in sync with `origin/master`;
+  no unique commits on AI branches (nothing stranded); no submodules.
+  Worktree: 4 modified (`CHANGELOG.md`, `HANDOFF.md`, `TODO.md`,
+  `typescript/src/play.html` — parity slices 6-8 + docs); `VERSION.md` M is
+  line-ending-only, reverted before commit. Untracked cycle/report notes
+  left in place.
+- Checks green: `tsc --noEmit` 0; `go test -count=1 ./llmapi/ ./supervisor/`
+  pass; `version_hook --check` in sync (v5.98.0).
+- Dashboard live `:18080` (own copy, stopped after, `:18080` silent, no
+  strays): `/` 200, `/play` 200, `play/song` 200 (`pitch_bend.mid` 7 notes),
+  songs/list 200, supervisor/status 200, health 200, keyboard/layout 200,
+  mcp/tools 200, `samples/60.wav` honest 404 (by design), watcher/status
+  `live:true trackedFiles:37`. Scoring correct-shape roundtrip NOT
+  re-verified this pass (first probe used wrong keys and read back honest
+  defaults; later probes hit a dead server) — carried as reported from
+  passes 26-29 (8/2/1/5 → 85.5% B); handler shape confirmed by code read
+  (`perfectHits`/`goodHits`/`missedNotes`/`maxCombo`).
+- Edge CDP `:9222` has no listener this pass — no crawl, no audit tab;
+  passes 26-27/32/36 stand as audit-tab evidence. Muse.ai sweep/debate,
+  `email/dispatch` live probe, deploys HELD per ladder (nothing posted).
+  `supervisor/quit` skipped by design. Version stays v5.98.0.
