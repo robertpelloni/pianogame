@@ -387,3 +387,37 @@
   automated checks + unanimous 2+ models — tab presence verified, nothing
   posted). Deploys HELD (need unanimous pass + Robert). Commit/push queued
   below (checks green). Version stays v5.98.0.
+
+## Live pass 24 (Dec 22, exhaustive dual-agent E2E: full route matrix + cloud paths)
+
+- Full GET matrix live `:18080` (this session's copy, closed after):
+  `/` 200, `/play` 200, mcp/tools 200, rag/search 200, midi/analyze 200,
+  keyboard/layout?size=88 200, settings/get 200, midi/devices 200,
+  songs/list 200, songs/recent 200, router/adaptive 200, desktop/config 200,
+  sqlite/metrics 200, ast/watcher/status 200, supervisor/status 200,
+  health 200, play/song 200 (+?file=test.mid 200), samples/60.wav honest
+  404, samples/bad!.wav 400 by design. `/api/hud/layout` GET 404 is correct
+  (POST-only by design); POST with defaults returns ok. No backend
+  exceptions; closing re-probe `/` + `/play` 200/200.
+- Cloud/control roundtrips (non-destructive, cleaned): scoring 8/2/1 →
+  85.5% B with malformed → 400; settings/update same-value → get ok;
+  hud POST ok; prompt/render honest missing-params; router ok/openai;
+  orchestrator ok; worktree/race completed (simulated, no real worktrees);
+  cdp/navigate simulated 200; memory QA-key written, read back, then
+  overwritten to `cleaned`; SSE `/api/events` 200 text/event-stream.
+  `/api/email/dispatch` NOT posted live: headless reviewer denied it as an
+  external send needing unanimous pass — recorded as held, prior
+  in-memory claim stays reported, not verified this pass.
+- Edge CDP `:9222` (Edg/159.0.4402.70): audit tab opened via `json/new`
+  → :18080/play, closed via `json/close`. No Runtime/Log/Network/Page
+  listeners attached (no WS harness here); console verdict by static
+  evidence (correct title, zero 5xx, server survived). Raw browser console
+  stays unknown, reported as such.
+- Muse.ai internal-browser sweep HELD per ladder (external send needs
+  automated checks + unanimous 2+ models; chat tab presence verified,
+  nothing posted). Cross-verify Edge vs Muse.ai therefore open.
+- P0/P1/P2: P0 none open. P1 calibration feel (needs ears) + unvendored
+  samples (honest 404 + synth fallback, needs Robert license pick).
+  P2 desktop pin v5.87.0 (needs Robert ruling), legacy fate, held Muse.ai
+  sweep, held deploys, held email/dispatch live probe.
+- Version stays v5.98.0. Commit/push queued below (checks green).
