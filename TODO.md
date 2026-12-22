@@ -52,9 +52,16 @@
   confirms the Go tray; `/play` tab title matches the header (Wait /
   Play-along); dashboard badges no longer claim health pre-measurement
   (supervisor/health/stream badges start neutral, update from live data).
-  Live file-touch probe still open.
-  Gaps: samples not vendored, timing calibration + watcher probe
-  UNVERIFIED live. `play_song.ts` has transpose/fit/hand-color helpers.
+  Live file-touch probe verified this loop (37→38→37, zero errors).
+  Gaps: `typescript/samples/` does not exist — WAVs not vendored (needs
+  Robert's license pick: Salamander/VCSL/Splendid per PRD); until then the
+  honest 404 + synth fallback + hint-bar notice is the correct degraded
+  state (code path verified by read, no silent keys). Timing calibration
+  code path verified by read (`dt` minus 0/50/100/150ms); human-perceived
+  correctness stays unknown-live (needs ears on real output).
+  Browser console-log capture stays unknown (no WS harness here); static
+  evidence is clean (correct tab title, zero external URLs, no 5xx).
+  `play_song.ts` has transpose/fit/hand-color helpers.
 - [x] Shell restored (escalated) this pass: git/submodule sanitization done
   (origin+upstream in sync, AI branches carry no unique commits, no submodules);
   `tsc --noEmit` 0, Go tests pass, version_hook in sync, dashboard live

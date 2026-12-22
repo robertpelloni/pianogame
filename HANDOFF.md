@@ -288,3 +288,22 @@
   network requests, and UX defects — blunt trade-off critique, no
   rubber-stamping."
 - Version stays v5.98.0. Queued: commit + push (checks green).
+
+## Live pass 19 (Dec 22, /loop continued: clock ~01:59 local, past 29m budget)
+
+- Timing calibration checked live-by-read: `calibSteps [0,50,100,150]`,
+  `dt = max(0, now - noteActiveAt - calibMs)` — correct subtractive
+  direction; human-perceived feel stays unknown-live (needs ears).
+- Sample-vendoring state confirmed honest: `typescript/samples/` does not
+  exist, `/samples/60.wav` 404s, Tone=sample warms cache async with synth
+  covering every press plus a hint-bar notice — no silent keys by design.
+  Vendoring waits on Robert's license pick (PRD §7).
+- Edge CDP console/network triage (P0/P1/P2): P0 none open; P1 calibration
+  feel + unvendored samples; P2 desktop pin, legacy fate, held Muse.ai
+  sweep, held deploys. Defect evidence: audit tab rendered `/play` with
+  correct title, zero external URLs in `play.html`/`dashboard.html` (only
+  a localhost placeholder input value), zero 5xx across the crawl.
+  Raw browser console capture stays unknown — no WS harness in this
+  environment — and is reported as such, not green.
+- Muse.ai posts, deploys, third-party sends stay held for Robert's
+  unanimous pass. Version stays v5.98.0.
