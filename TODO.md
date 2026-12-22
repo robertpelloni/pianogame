@@ -70,3 +70,9 @@
   Still held per ladder: Muse.ai sweep (external send needs multi-model
   unanimous pass — tab presence verified, nothing posted), commit/push (queued
   below), deploys (need unanimous pass + Robert).
+- [ ] Read-only pass 31 (Dec 22, shell + workflow down): gap audit by read —
+  `/play` one-octave clamp (`60-72`) vs geometry 37-88 layouts (multi-octave
+  scroll open); `typescript/samples/` absent so honest 404 + synth fallback
+  holds until Robert's license pick; `direction.md` stays non-canonical
+  proposal; parity-first single UI holds (all toolbar controls wired, no
+  dead buttons, honest offline fallbacks).

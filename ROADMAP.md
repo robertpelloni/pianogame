@@ -23,6 +23,8 @@ Go+TS parity, and the v5.98.0 full-verification-suite entry.
    live verify + sample vendoring + calibration still open).
 5. Live AST watcher sync (file-only code done: TS auto-driver + Go supervisor
    wiring; file-touch/graph-update + repo tests still open).
+6. Read-only pass 31: one-octave `/play` clamp vs 37-88 geometry (scroll open),
+   unvendored samples (license pick open), `direction.md` non-canonical.
 
 ## Long-horizon (Tier 3, keep warm)
 

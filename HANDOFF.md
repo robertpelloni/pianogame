@@ -545,3 +545,58 @@
   Muse.ai posts/sweep/debate, `email/dispatch` live probe, deploys,
   `supervisor/quit`. Version stays v5.98.0.
   Queued: commit (HANDOFF only) + push.
+
+## File-only pass 30 (Dec 22, /loop directive, shell down, CDP verified by fetch)
+
+- Verified live this pass via `web_fetch`: Edge `:9222/json/version` 200
+  (`Edg/159.0.4402.70`, Protocol 1.3); `:9222/json/list` 200 with Muse.ai
+  tab present (`Chat — Bobbi`,
+  `muse.ai/thread/841f6c0d-2015-4b6a-8c8f-d60831b05252`,
+  id `C77D…`). Nothing posted per ladder (external send needs unanimous
+  2+ models). Existing tabs/profile untouched.
+- Verified by read this pass: `VERSION.md` v5.98.0 =
+  `typescript/package.json` 5.98.0; `schema/desktop_container.md` pin stays
+  `v5.87.0` (needs Robert ruling); route manifest in
+  `typescript/src/dashboard.ts` (`/play`, `/samples/`, `/api/play/song`,
+  `/api/supervisor/status`, `/api/health`); `/play` toolbar wiring holds
+  (Mode/Tempo/Metro/Calib/Loop/A-B/Labels/Volume/Sustain/Tone/Octave/MIDI/
+  Hands + song/voice selects + file input); zero TODO/FIXME/stub hits in
+  `play.html`/`dashboard.ts`; secrets scan clean (only `x-api-key` field
+  names + docs prose, no values).
+- Blocked, not faked: `muse.powershell` denied
+  (`windows_elevated setup_required` — no git/builds/tests/submodules);
+  `web_fetch` to `:18080`/`:8080` refused in headless run (no approver
+  for loopback), so no dashboard route crawl ran; Muse.ai sweep/debate,
+  `email/dispatch` live probe, deploys, `supervisor/quit` held per ladder;
+  commit/push queued (checks cannot pass shell-down).
+  Raw browser console stays unknown (no WS harness), reported as such.
+  Version stays v5.98.0. No code changes this pass.
+
+## Read-only pass 31 (Dec 22, /loop directive, shell + workflow down)
+
+- Gap extraction verified by read this pass: `/play` is one octave
+  (`play.html` `makeOctave(base..base+12)`, `play_song.ts`
+  `rangeMin 60/rangeMax 72`) vs `keyboard_geometry.ts` 37/49/61/76/88
+  layouts — playable-range clamp is intentional, multi-octave scroll stays
+  open; `typescript/samples/` absent by search (only `dashboard.html/ts`
+  references) so `/samples/<midi>.wav` honest 404 + synth fallback is the
+  correct degraded state until Robert picks a license; `direction.md` stays
+  a separate playable-loop proposal, not canonical.
+- Parity-first single UI holds by read: all `/play` toolbar buttons wired
+  (Mode/Tempo/Metro/Calib/Loop/A-B/Hands/Labels/Volume/Sustain/Tone/Octave/
+  MIDI/Restart), song + voice selects + local .mid SMF parse filtered to
+  the active octave, Web MIDI stub honest, `?file=` basename-safe with
+  `requested`/`fallback` echo and real source title, badges neutral until
+  live data. No TODO/FIXME/stub hits in `play.html`/`dashboard.ts`.
+- Route manifest by read: `/`, `/play`, `/api/events`, `/samples/`,
+  `/api/play/song`, `/api/supervisor/status`, `/api/health`,
+  `/api/songs/list`, `/api/keyboard/layout`, `/api/scoring/evaluate`
+  plus harness handlers; full 26+ count carried as reported (prior live
+  passes), not re-counted shell-down.
+- Secrets scan clean by search (only `x-api-key`/`api_key` field names +
+  docs prose, no values). `schema/desktop_container.md` pin stays
+  `v5.87.0` vs `VERSION.md` v5.98.0 — needs Robert ruling before bump.
+- Blocked, not faked: shell/workflow `windows_elevated setup_required`
+  (no git/builds/tests), Edge CDP crawl + Muse.ai sweep/debate held per
+  ladder (nothing posted), commit/push + deploys held. No code changes;
+  docs synced (HANDOFF/TODO/ROADMAP/CHANGELOG). Version stays v5.98.0.

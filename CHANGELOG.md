@@ -2,7 +2,7 @@
 
 See `VERSION.md` for the current active version string.
 
-## [Unreleased] (live-verified 18080 this pass)
+## [Unreleased] (live-verified 18080 prior passes; read-only pass 31 docs only, no version bump)
 
 ### Fixed
 
