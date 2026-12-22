@@ -500,3 +500,26 @@
 - Held per ladder: Muse.ai posts/sweep/debate (tab presence verified,
   nothing posted), `email/dispatch` live probe, deploys, `supervisor/quit`.
   Version stays v5.98.0. Queued: commit + push (checks green).
+
+## Live pass 28 (Dec 22, /loop: full matrix re-verified, no new defects)
+
+- Clock 06:44 local (~18 min into the 29m budget); `:9222` Edge up, `:8080`
+  other app, `:18080` silent until this pass's copies (stopped after, verified
+  by full command line: 41776/88872/4088).
+- Full matrix live `:18080`, all green, zero backend exceptions: `/` 200,
+  `/play` 200, health `degraded`/TS healthy/siblings `unreachable`,
+  supervisor `trayEnabled unknown`/TS `running`/watcher `live:true
+  trackedFiles:37`, `?file=test.mid fallback:true`, songs 1, keyboard 88-key,
+  events SSE 200, rag 3 chunks, midi/analyze 844/253, settings roundtrip,
+  songs/recent `[]`, hud GET 404 by design, samples 404, scoring `8/2/1/5` →
+  `85.5% B`, memory QA-key write→read→cleaned, desktop config, prompt/render
+  string→clean 400 + valid→200 (pass-27 fix holds on this copy). Closing `/` +
+  `/play` 200/200 (server survived the crawl).
+- Edge audit-tab open this pass REFUSED by auto-review (no new tab opened,
+  nothing enumerated); prior passes 26–27 stand as the audit-tab evidence
+  (rendered `/play` title verified, tab closed after). Raw browser console
+  stays unknown (no WS harness), reported as such.
+- No code changes (no new defects); `tsc --noEmit` 0 on the tree as-is.
+  Held per ladder: Muse.ai posts/sweep/debate, `email/dispatch` live probe,
+  deploys, `supervisor/quit`. Version stays v5.98.0.
+  Queued: commit (HANDOFF only) + push.
