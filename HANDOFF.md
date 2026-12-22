@@ -252,3 +252,39 @@
   92576/92628 — left alone as protected); dashboard verified on `:18080`.
   Server copy stops when this session ends (Windows, no detached processes).
 - Version stays v5.98.0. Queued: commit + push (checks green).
+
+## Live pass 18 (Dec 22, /loop continued: full route crawl + watcher probe)
+
+- Full route matrix live on `:18080`, all green, zero backend exceptions
+  (server survived the whole crawl post-P0-fix; closing `root/play/health`
+  re-probe 200/200/200): `/`, `/play` (35064B, correct Wait/Play-along
+  title in a real Edge audit tab via CDP `json/new`, tab closed after),
+  `mcp/tools` (2 tools), `rag/search?q=piano` (3 chunks),
+  `midi/analyze` (pitch_bend: 844 events, 253 bends), `keyboard/layout`
+  (88-key), `settings/get`, `settings/update` (same-value roundtrip),
+  `midi/devices`, `songs/list` (1), `songs/recent` (`[]`),
+  `hud/layout`, `router/adaptive`, `desktop/config`, `sqlite/metrics`,
+  `ast/watcher/status`, `ast/watcher/sync`, `router`, `orchestrator`,
+  `memory` (QA-key write read back), `cdp/navigate` (simulated),
+  `worktree/race` (simulated, no real worktrees), `scoring/evaluate`
+  (8/2/1 → 85.5% B, malformed → 400), `prompt/render` (missing-params
+  reported honestly), `email/dispatch` (in-memory `[QA-AUDIT-TEST]`, no
+  external send — verified simulated by code read), `events` SSE headers,
+  `samples/60.wav` honest 404 (malformed names 400 by design).
+  Skipped deliberately: `supervisor/quit` (kills server).
+- Watcher file-touch → graph-update → prune roundtrip live: scratch `.ts`
+  add → `scanned:38 updated:1`, 37→38; delete → `removed:1`, 37; zero
+  errors; probe files removed. `.tmp` correctly ignored (`*.ts`-only).
+- Repo tests green: `test_ast_watcher.ts`, `test_track_scoring.ts`,
+  `test_midi_analyzer.ts` pass; `tsc --noEmit` 0; Go tests pass;
+  `version_hook --check` in sync.
+- Muse.ai sweep + multi-model debate still HELD per ladder (external send
+  needs automated checks + unanimous 2+ model pass — not obtainable here;
+  tab presence verified, nothing posted). Proposed sweep prompt for an
+  authorized pass: "Audit this harness dashboard at
+  http://127.0.0.1:18080 (routes: /, /play, 26 /api/* handlers, /ws):
+  crawl every route/modal, exercise every control with non-destructive
+  [QA-AUDIT-TEST] payloads, and return verbatim console errors, failed
+  network requests, and UX defects — blunt trade-off critique, no
+  rubber-stamping."
+- Version stays v5.98.0. Queued: commit + push (checks green).

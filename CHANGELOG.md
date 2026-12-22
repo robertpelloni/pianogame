@@ -11,7 +11,12 @@ See `VERSION.md` for the current active version string.
   hit threw after `writeHead` and the catch's second `writeHead` crashed the
   server (`ERR_HTTP_HEADERS_SENT`). Hoisted to outer scope + guarded the catch
   with `headersSent`. Live: no-`?file=` titles `pitch_bend.mid` with 7 notes,
-  `?file=test.mid` echoes `requested`/`fallback:true`, server survives both.
+  `?file=test.mid` echoes `requested`/`fallback:true`, server survives both,
+  and the full route crawl after the fix shows zero backend exceptions.
+* Watcher file-touch → graph-update roundtrip (verified live `:18080`):
+  scratch `.ts` add → manual poll `scanned:38 updated:1`, `trackedFiles`
+  37→38; delete → `removed:1`, back to 37; zero errors. `.tmp` files are
+  correctly ignored (tracker is `*.ts`-only by design).
 * `/play` Wait-mode accuracy now counts wrong presses as Miss so the HUD grade
   reads back truthfully from `POST /api/scoring/evaluate`.
 * `play_song.ts` stale comment corrected; added playable-range + label +

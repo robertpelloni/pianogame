@@ -21,12 +21,14 @@
 
 ## Open
 
-- [ ] Live AST watcher sync (status verified live :18080 this pass): TS dashboard
+- [x] Live AST watcher sync (verified live :18080 this pass): TS dashboard
   auto-driver (`WATCHER_LIVE`, 5s, change-only SSE, stops on close) + status
   `live/directory/intervalMs`; Go supervisor `Start/StopWatcherLiveSync` +
-  `WatcherStatus`, QuitAll stops it. Live: `live:true`, `trackedFiles:37`,
-  TS `running`, siblings `unknown`, `trayEnabled:unknown`. Still open:
-  file-touch → graph-update probe; default manual POST path untouched.
+  `WatcherStatus`, QuitAll stops it. Live: file-touch → graph-update →
+  prune roundtrip (`scanned:38 updated:1`, 37→38, delete → `removed:1`,
+  37, zero errors); `test_ast_watcher.ts`, `test_track_scoring.ts`,
+  `test_midi_analyzer.ts` all pass; Go tests pass. Default manual POST
+  path untouched.
 - [ ] Play parity slice (file-only, UNVERIFIED live): Wait accuracy counts Miss;
   Play-along timing, tempo 50-150% + metronome, A-B segment loop (loops within
   A-B when Loop on), song picker (3 built-ins + server list via
