@@ -3,6 +3,7 @@ package supervisor
 import (
 	"context"
 	"fmt"
+	"harness/llmapi"
 	"os"
 	"os/signal"
 	"sync"
@@ -26,6 +27,13 @@ type TraySupervisor struct {
 	processes map[string]*ProcessState
 	cancel    context.CancelFunc
 	ctx       context.Context
+
+	// Live AST watcher sync (opt-in): driven by StartWatcherLiveSync, stopped
+	// by StopWatcherLiveSync or QuitAll. UNVERIFIED live (shell blocked).
+	watcher       *llmapi.AstWatcher
+	watcherCancel context.CancelFunc
+	watcherDir    string
+	watcherLast   llmapi.AstWatcherSyncReport
 }
 
 // NewTraySupervisor constructs a new supervisor instance.
@@ -74,8 +82,63 @@ func (ts *TraySupervisor) QuitAll() {
 	for _, p := range ts.processes {
 		p.Running = false
 	}
+	if ts.watcherCancel != nil {
+		ts.watcherCancel()
+		ts.watcherCancel = nil
+	}
 	ts.cancel()
 	fmt.Println("[TraySupervisor] All processes cleanly stopped. Tray icon dismissed.")
+}
+
+// StartWatcherLiveSync runs one incremental AST pass every interval over dir
+// and keeps the latest report for WatcherStatus. It replaces any running
+// watcher loop; QuitAll stops it. UNVERIFIED live (shell blocked).
+func (ts *TraySupervisor) StartWatcherLiveSync(dir string, interval time.Duration) {
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+
+	if ts.watcherCancel != nil {
+		ts.watcherCancel()
+		ts.watcherCancel = nil
+	}
+	if ts.watcher == nil {
+		ts.watcher = llmapi.NewAstWatcher()
+	}
+	ts.watcherDir = dir
+	ts.watcherCancel = ts.watcher.StartAutoSync(ts.ctx, dir, interval, func(report llmapi.AstWatcherSyncReport) {
+		ts.mu.Lock()
+		defer ts.mu.Unlock()
+		ts.watcherLast = report
+	})
+}
+
+// StopWatcherLiveSync stops the background AST pass, if any.
+func (ts *TraySupervisor) StopWatcherLiveSync() {
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+
+	if ts.watcherCancel != nil {
+		ts.watcherCancel()
+		ts.watcherCancel = nil
+	}
+}
+
+// WatcherStatus snapshots the live-sync driver state for health checks.
+func (ts *TraySupervisor) WatcherStatus() map[string]interface{} {
+	ts.mu.RLock()
+	defer ts.mu.RUnlock()
+
+	running := ts.watcherCancel != nil
+	tracked := 0
+	if ts.watcher != nil {
+		tracked = len(ts.watcher.GetGraph())
+	}
+	return map[string]interface{}{
+		"running":      running,
+		"directory":    ts.watcherDir,
+		"trackedFiles": tracked,
+		"lastReport":   ts.watcherLast,
+	}
 }
 
 // RunBackgroundLoop starts the tray daemon supervisor monitor loop.

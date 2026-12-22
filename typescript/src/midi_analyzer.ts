@@ -137,4 +137,93 @@ export class MidiAnalyzer {
     const buffer = fs.readFileSync(filePath);
     return this.analyzeBuffer(buffer);
   }
+
+  /** One note-on event in tick order. */
+  public static extractNotes(buffer: Buffer, maxNotes: number = 32): { tick: number; midi: number; track: number }[] {
+    if (buffer.length < 14 || buffer.subarray(0, 4).toString("ascii") !== "MThd") return [];
+    const safeMax = Math.max(1, Math.min(maxNotes, 256));
+    const found: { tick: number; midi: number; track: number }[] = [];
+    let offset = 14;
+    let trackIndex = -1;
+    while (offset + 8 <= buffer.length && found.length < safeMax) {
+      const chunkType = buffer.subarray(offset, offset + 4).toString("ascii");
+      const chunkSize = buffer.readUInt32BE(offset + 4);
+      offset += 8;
+      if (chunkType !== "MTrk") {
+        offset += chunkSize;
+        continue;
+      }
+      trackIndex += 1;
+      const trackEnd = Math.min(offset + chunkSize, buffer.length);
+      let ptr = offset;
+      let running = 0;
+      let tick = 0;
+      while (ptr < trackEnd && found.length < safeMax) {
+        let delta = 0;
+        let b = 0;
+        do {
+          if (ptr >= trackEnd) break;
+          b = buffer[ptr++];
+          delta = (delta << 7) | (b & 0x7f);
+        } while (b & 0x80);
+        tick += delta;
+        if (ptr >= trackEnd) break;
+        let status = buffer[ptr];
+        if (status >= 0x80) {
+          running = status;
+          ptr += 1;
+        } else {
+          status = running;
+        }
+        const command = status & 0xf0;
+        if (command === 0x90) {
+          if (ptr + 1 >= trackEnd) break;
+          const note = buffer[ptr++];
+          const vel = buffer[ptr++];
+          if (vel > 0) found.push({ tick, midi: note, track: trackIndex });
+        } else if (command === 0x80) {
+          ptr += 2;
+        } else if (command === 0xe0) {
+          ptr += 2;
+        } else if (command === 0xc0 || command === 0xd0) {
+          ptr += 1;
+        } else if (command === 0xa0 || command === 0xb0) {
+          ptr += 2;
+        } else if (status === 0xff) {
+          if (ptr >= trackEnd) break;
+          ptr += 1;
+          let len = 0;
+          let mb = 0;
+          do {
+            if (ptr >= trackEnd) break;
+            mb = buffer[ptr++];
+            len = (len << 7) | (mb & 0x7f);
+          } while (mb & 0x80);
+          ptr += len;
+        } else if (status === 0xf0 || status === 0xf7) {
+          let len = 0;
+          let sb = 0;
+          do {
+            if (ptr >= trackEnd) break;
+            sb = buffer[ptr++];
+            len = (len << 7) | (sb & 0x7f);
+          } while (sb & 0x80);
+          ptr += len;
+        } else {
+          break;
+        }
+      }
+      offset += chunkSize;
+    }
+    return found.sort((a, b) => a.tick - b.tick).slice(0, safeMax);
+  }
+
+  /** Reads note-on events from disk; returns [] when the file is missing. */
+  public static extractNotesFromFile(filePath: string, maxNotes: number = 32): { tick: number; midi: number; track: number }[] {
+    try {
+      return this.extractNotes(fs.readFileSync(filePath), maxNotes);
+    } catch {
+      return [];
+    }
+  }
 }

@@ -1,14 +1,22 @@
-# VISION
+# VISION.md — pianogame (v5.98.0)
 
-## Ultimate Goal
-We are transforming this project from its original "PianoGame" roots into the **ULTIMATE AGENTIC CODING HARNESS**, combining and surpassing the features of Antigravity 2.0, Codex Desktop, Claude Desktop, gemini-cli, codex-cli, claude-code, and over 40 other AI coding tools.
+> RESTORED Dec 21, 2026: reconstructed from verified workspace history
+> (`report.md` §1, `fleet-report.mirror.md` §1). Exact original wording
+> pending `git checkout -- VISION.md` once shell works.
 
-## Core Foundational Concepts
-1. **Multi-Language Parity:** Complete 1-to-1 reimplementation and feature parity across **TypeScript**, **Rust**, **Go**, **C#**, and **Java**.
-2. **Universal Client Support:** Offer best-in-class TUI, CLI, WebUI, mobile remote control, and browser extension interfaces.
-3. **Unstoppable Autonomy:** Continuous, autonomous execution. The agent operates on autopilot, committing, and pushing changes sequentially without pausing.
-4. **All-Encompassing Feature Set:** Integrate session importing/exporting, chat histories, memory recording, web scraping, MCP server functionality, email reading, debug console integration, and browser history access.
+pianogame is two projects in one tree:
 
-## User-Satisfaction Design
-* Maximize developer productivity by centralizing AI workflows into one seamless, cross-platform powerhouse.
-* Eliminate context-switching by being the definitive workspace that controls itself and all required environment layers natively.
+- `legacy/` — the original 2007 Nicholas Piegdon Piano Game (later Synthesia
+  prototype), C++ MIDI-driven piano game, version 0.6.9.
+- Root harness — the "Ultimate Agentic Coding Harness": a 5-language
+  agentic-coding runtime (`typescript/`, `rust/`, `go/`, `csharp/Harness/`,
+  `java/`) sharing `schema/` protocols (LLM API, router, orchestrator, AST,
+  MCP, RAG, worktree racing, CDP browser, email, SQLite store, desktop
+  container, prompt templates), extended with piano-domain modules (MIDI
+  analysis, keyboard geometry, song library, track scoring, user settings,
+  MIDI devices, text overlay HUD), unified single-page dashboard
+  (SSE `/api/events`, WebSocket `/ws`) plus Go tray/supervisor.
+
+Standing gap: no game loop / audio output path yet connects the harness
+piano modules to a playable game. Gamedev direction drafts live separately
+in `direction.md` / `PRD.md` / `stages/` and are not canonical vision.

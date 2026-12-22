@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PianoGame — Play (Wait / Play-along)</title>
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --line: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --good: #4ade80; --bad: #f87171; --wait: #facc15; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header h1 { font-size: 1.05rem; }
+    header a { color: var(--accent); font-size: 0.85rem; }
+    #hintBar { background: #0b0f19; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 12px 16px 0; font-size: 0.95rem; min-height: 44px; }
+    #toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; flex-wrap: wrap; color: var(--muted); font-size: 0.85rem; }
+    #toolbar button, #toolbar select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+    #toolbar button[aria-pressed="true"] { outline: 2px solid var(--accent); }
+    #rollWrap { padding: 0 16px; }
+    #roll { width: 100%; height: 220px; background: #050811; border: 1px solid var(--line); border-radius: 8px; display: block; }
+    #scoreLine { padding: 8px 16px; color: var(--muted); font-size: 0.85rem; display: flex; gap: 16px; flex-wrap: wrap; }
+    #keyboard { display: flex; gap: 4px; padding: 12px 16px 20px; align-items: flex-start; user-select: none; }
+    .white { flex: 1; height: 160px; background: #f8fafc; color: #0f172a; border: 2px solid #cbd5e1; border-radius: 0 0 8px 8px; font-weight: 700; cursor: pointer; position: relative; }
+    .white small { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; color: #64748b; font-weight: 600; }
+    .black { width: 56px; height: 100px; background: #0b0f19; color: #e2e8f0; border: 2px solid #000; border-radius: 0 0 6px 6px; margin: 0 -30px; z-index: 2; cursor: pointer; font-weight: 700; }
+    .white.next { outline: 4px solid var(--accent); }
+    .white.timeout, .black.timeout { outline: 4px solid var(--wait); }
+    .white.correct { background: var(--good); }
+    .black.correct { background: #166534; }
+    .white.wrong { background: var(--bad); }
+    .black.wrong { background: #991b1b; }
+    .sr { position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PianoGame — Play (Wait / Play-along)</h1>
+    <a href="/" title="Back to the harness dashboard.">Back to dashboard</a>
+    <span id="songMeta" style="color: var(--muted); font-size: 0.85rem;">C-major exercise: C4–C5</span>
+  </header>
+  <div id="hintBar" role="status" aria-live="polite">Pick a song, press Play (Restart), then play the lit key in time. Keys A W S E D F T G Y H U J K · Space = sustain · Z/X = octave.</div>
+  <div id="toolbar">
+    <button id="modeBtn" aria-pressed="false" title="Wait blocks until the correct note. Play-along scores your timing and always moves on.">Mode: wait</button>
+    <button id="tempoBtn" aria-pressed="false" title="Cycle falling-note speed and metronome pulse: 50, 75, 100, 125, 150 percent.">Tempo: 100%</button>
+    <button id="metroBtn" aria-pressed="false" title="Toggle metronome click at the current tempo.">Metronome: off</button>
+    <button id="calibBtn" aria-pressed="false" title="Compensate output latency (Bluetooth/speakers): subtracts 0, 50, 100, or 150ms from play-along timing.">Calib: 0ms</button>
+    <button id="loopBtn" aria-pressed="false" title="Repeat the exercise section from the start on completion.">Loop: off</button>
+    <button id="abBtn" aria-pressed="false" title="First click sets loop start at this note, second sets loop end, third clears. Loops with Loop on.">A-B: off</button>
+    <button id="handBtn" aria-pressed="false" title="Practice left hand (first half), right hand (second half), or both.">Hands: both</button>
+    <button id="labelBtn" aria-pressed="false" title="Cycle keyboard labels: note names plus computer keys, notes only, keys only.">Labels: both</button>
+    <button id="volumeBtn" aria-pressed="true" title="Cycle WebAudio volume: 100 percent, 50 percent, muted.">Volume: 100%</button>
+    <button id="sustainBtn" aria-pressed="false" title="Hold piano tone longer. Also hold Space while playing for momentary sustain.">Sustain: off</button>
+    <button id="toneBtn" aria-pressed="false" title="Synth oscillator works offline. Sample tries local samples first and falls back to synth with a message.">Tone: synth</button>
+    <button id="octaveBtn" aria-pressed="false" title="Shift the one-octave keyboard between C3, C4, and C5. Songs transpose to fit.">Octave: C4</button>
+    <button id="midiBtn" aria-pressed="false" title="Use a USB MIDI keyboard when Web MIDI is available. Reports status honestly.">MIDI: off</button>
+    <button id="restartBtn" title="Restart the exercise from the first note.">Restart</button>
+  </div>
+  <div id="toolbar">
+    <label for="songSelect" style="font-size: 0.85rem;">Song:</label>
+    <select id="songSelect" title="Built-in C-octave exercises, or the server library when served over HTTP.">
+      <option value="c-major">C-major exercise</option>
+      <option value="ode">Ode to Joy (excerpt)</option>
+      <option value="twinkle">Twinkle (excerpt)</option>
+      <option value="server">Server library (needs dashboard)</option>
+    </select>
+    <label for="midiFile" style="font-size: 0.85rem;">MIDI file:</label>
+    <input type="file" id="midiFile" accept=".mid,.midi" title="Drop a local .mid file. Notes in the current octave play; others are counted and skipped honestly." />
+    <label for="voiceSelect" style="font-size: 0.85rem;">Voice:</label>
+    <select id="voiceSelect" title="Synth voice proxy until piano samples are vendored: triangle, sine, square, sawtooth.">
+      <option value="triangle">Synth</option>
+      <option value="sine">Soft</option>
+      <option value="square">Bright</option>
+      <option value="sawtooth">Mellow</option>
+    </select>
+  </div>
+  <div id="rollWrap"><canvas id="roll" width="900" height="220"></canvas></div>
+  <div id="scoreLine"><span id="scorePos">Note 1 of 8</span><span id="scoreJudgment">Judgment —</span><span id="scoreCombo">Combo 0</span><span id="scoreAcc">Accuracy —</span><span id="scoreGrade">Grade —</span></div>
+  <div id="keyboard" role="group" aria-label="One octave piano keyboard"></div>
+  <div id="helpBar" style="padding: 0 16px 12px; color: var(--muted); font-size: 0.8rem;">Left-hand notes are green, right-hand notes are purple. In Both mode the first half is green and the second half is purple. Z/X shifts octave.</div>
+  <div id="endPanel" hidden style="margin: 0 16px 16px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #0b0f19;">
+    <strong id="endStars" style="font-size: 1.1rem;">★☆☆☆☆</strong>
+    <span id="endStats" style="color: var(--muted); font-size: 0.85rem; margin-left: 8px;"></span>
+    <div style="margin-top: 8px; display: flex; gap: 8px;">
+      <button id="retryWeakBtn" title="Jump back to the first missed note and try that stretch again.">Retry weakest stretch</button>
+      <button id="endCloseBtn" title="Close this summary and keep playing.">Close</button>
+    </div>
+  </div>
+  <p class="sr" id="srStatus"></p>
+  <script>
+    // Playable surface: Wait + Play-along. No build step, no external assets.
+    // Scoring formula mirrors TrackScoringEngine.evaluateScore; final grade is
+    // read back from POST /api/scoring/evaluate when the dashboard server runs.
+    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const WHITE_KEYS = ["A", "S", "D", "F", "G", "H", "J", "K"];
+    const BLACK_KEYS = { 1: "W", 3: "E", 6: "T", 8: "Y", 10: "U" };
+    function noteName(midi) { return `${NOTE_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`; }
+    function makeOctave(base) {
+      const out = [];
+      let wi = 0;
+      for (let m = base; m <= base + 12; m++) {
+        const s = ((m % 12) + 12) % 12;
+        const black = [1, 3, 6, 8, 10].includes(s);
+        out.push({ midi: m, name: noteName(m), key: black ? (BLACK_KEYS[s] || "?") : (WHITE_KEYS[wi++] || "?"), black });
+      }
+      return out;
+    }
+    const EXERCISES = {
+      "c-major": { title: "C-major exercise", notes: [60, 62, 64, 65, 67, 69, 71, 72] },
+      "ode": { title: "Ode to Joy (excerpt)", notes: [64, 64, 65, 67, 67, 65, 64, 62] },
+      "twinkle": { title: "Twinkle (excerpt)", notes: [60, 60, 67, 67, 69, 69, 67] },
+    };
+    let octaveBase = 60;
+    let OCTAVE = makeOctave(octaveBase);
+    let byMidi = Object.fromEntries(OCTAVE.map((k) => [k.midi, k]));
+    let SONG = [...EXERCISES["c-major"].notes];
+    let pos = 0, perfect = 0, good = 0, missed = 0, combo = 0, maxCombo = 0;
+    let firstMissIdx = null;
+    let tempoSteps = [0.5, 0.75, 1, 1.25, 1.5], tempoIdx = 2, metroOn = false, metroTimer = null;
+    let loop = false, loopA = null, loopB = null, waitTimer = null;
+    let mode = "wait", noteActiveAt = 0;
+    let labelMode = "both", volumeLevel = 1, sustainLatch = false, sustainHold = false, lastJudgment = "—";
+    let calibSteps = [0, 50, 100, 150], calibIdx = 0, calibMs = 0;
+    let toneMode = "synth", voiceOsc = "triangle";
+    let hand = "both", handSections = { left: SONG.slice(0, 4), right: SONG.slice(4), both: [...SONG] };
+    function transposeToBase(midis, base) {
+      const delta = base - 60;
+      return midis.map((m) => m + delta).filter((m) => m >= base && m <= base + 12);
+    }
+    function setSong(midis, title) {
+      const fitted = midis.filter((m) => byMidi[m]);
+      if (!fitted.length) {
+        setHint(`${title}: no notes fit ${noteName(octaveBase)}–${noteName(octaveBase + 12)}. Keeping current song.`);
+        return false;
+      }
+      handSections = { left: fitted.slice(0, Math.ceil(fitted.length / 2)), right: fitted.slice(Math.ceil(fitted.length / 2)), both: fitted };
+      SONG = handSections[hand] || fitted;
+      loopA = null; loopB = null; updateAbBtn();
+      document.getElementById("songMeta").textContent = `${title}: ${SONG.length} notes (${hand}, ${noteName(octaveBase)} octave)`;
+      reset();
+      return true;
+    }
+    async function loadServerSong(file) {
+      try {
+        const res = await fetch(`/api/play/song${file ? `?file=${encodeURIComponent(file)}` : ""}`);
+        if (!res.ok) { setHint("Server library needs the dashboard on :8080. Using built-in song."); return; }
+        const data = await res.json();
+        const midis = transposeToBase((data.notes || []).map((n) => n.midi), octaveBase);
+        if (midis.length >= 4) {
+          setSong(midis, String(data.source || data.title || "Server song"));
+          if (data.fallback && data.requested) setHint(`${hintBar.textContent} (Requested ${data.requested} is not in the library — playing ${data.source}.)`);
+        }
+        else setHint("Server song had too few notes in this octave. Using built-in song.");
+      } catch (e) { setHint("Server unreachable (offline file mode). Using built-in song."); }
+    }
+    async function loadSong() {
+      const v = document.getElementById("songSelect").value;
+      if (v === "server") { await loadServerSong(""); return; }
+      if (v.startsWith("server:")) { await loadServerSong(v.slice(7)); return; }
+    }
+    async function populateServerSongs() {
+      try {
+        const res = await fetch("/api/songs/list");
+        if (!res.ok) return;
+        const data = await res.json();
+        const sel = document.getElementById("songSelect");
+        (data.songs || []).slice(0, 12).forEach((s) => {
+          const name = s.filename || s.path;
+          if (!name) return;
+          if ([...sel.options].some((o) => o.value === `server:${name}`)) return;
+          const opt = document.createElement("option");
+          opt.value = `server:${name}`;
+          opt.textContent = `Server: ${name}`;
+          sel.appendChild(opt);
+        });
+      } catch (e) { /* offline: built-ins stay */ }
+    }
+    const hintBar = document.getElementById("hintBar");
+    const srStatus = document.getElementById("srStatus");
+    const keyboard = document.getElementById("keyboard");
+    const canvas = document.getElementById("roll");
+    const ctx = canvas.getContext("2d");
+
+    // WebAudio clock: one oscillator voice per press. Samples are optional:
+    // Tone=sample tries local samples/<midi>.wav once, then falls back to synth.
+    let audioCtx = null;
+    const sampleCache = new Map();
+    function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    async function ensureSample(midi) {
+      if (sampleCache.has(midi)) return sampleCache.get(midi);
+      try {
+        const res = await fetch(`samples/${midi}.wav`);
+        if (!res.ok) throw new Error("no sample");
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const buf = await audioCtx.decodeAudioData(await res.arrayBuffer());
+        sampleCache.set(midi, buf);
+        return buf;
+      } catch (e) { sampleCache.set(midi, null); return null; }
+    }
+    function playBuffer(midi, buf) {
+      const t = audioCtx.currentTime;
+      const sustain = sustainLatch || sustainHold;
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = buf;
+      gain.gain.setValueAtTime(0.35 * volumeLevel, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + (sustain ? 2.0 : 0.9));
+      src.connect(gain).connect(audioCtx.destination);
+      src.start(t);
+    }
+    function tone(midi) {
+      if (volumeLevel <= 0) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        // Why: sample tone must actually sound when vendored WAVs exist;
+        // cached AudioBuffers play directly, misses warm the cache async and
+        // fall through to synth so the key never goes silent offline.
+        if (toneMode === "sample") {
+          if (sampleCache.get(midi)) { playBuffer(midi, sampleCache.get(midi)); return; }
+          // Cache miss: warm async for the next press, synth plays this one.
+          void ensureSample(midi);
+        }
+        const t = audioCtx.currentTime;
+        const sustain = sustainLatch || sustainHold;
+        const release = sustain ? 2.0 : 0.9;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = voiceOsc;
+        osc.frequency.value = midiToFreq(midi);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.35 * volumeLevel, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + release);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + release + 0.1);
+      } catch (e) { /* audio stays optional; keyboard still advances */ }
+    }
+    function metroTick() {
+      if (!metroOn || volumeLevel <= 0) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square"; osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.12 * volumeLevel, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.08);
+      } catch (e) {}
+    }
+    function restartMetro() {
+      if (metroTimer) clearInterval(metroTimer);
+      metroTimer = metroOn ? setInterval(metroTick, Math.round(500 / tempoSteps[tempoIdx])) : null;
+    }
+
+    function labelFor(k) {
+      if (labelMode === "note") return k.black ? k.name : `${k.name}`;
+      if (labelMode === "key") return k.key;
+      return k.black ? `${k.key}` : `${k.name}<br /><small>${k.key}</small>`;
+    }
+    function buildKeyboard() {
+      keyboard.innerHTML = "";
+      for (const k of OCTAVE) {
+        const b = document.createElement("button");
+        b.className = k.black ? "black" : "white";
+        b.dataset.midi = String(k.midi);
+        b.title = `Play ${k.name} (computer key ${k.key})`;
+        b.setAttribute("aria-label", `Play ${k.name}, computer key ${k.key}`);
+        b.innerHTML = labelFor(k);
+        b.addEventListener("pointerdown", (ev) => { ev.preventDefault(); pressNote(k.midi, "touch"); });
+        keyboard.appendChild(b);
+      }
+    }
+    function applyLabels() {
+      for (const k of OCTAVE) {
+        const el = keyEl(k.midi);
+        if (el) el.innerHTML = labelFor(k);
+      }
+    }
+
+    function keyEl(midi) { return keyboard.querySelector(`[data-midi="${midi}"]`); }
+    function flash(midi, cls, ms = 450) {
+      const el = keyEl(midi);
+      if (!el) return;
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), ms);
+    }
+    const HAND_COLORS = { left: "#4ade80", right: "#c084fc" };
+    function handForIndex(i) {
+      if (hand === "left") return "left";
+      if (hand === "right") return "right";
+      return i < Math.ceil(SONG.length / 2) ? "left" : "right";
+    }
+    function markNext() {
+      keyboard.querySelectorAll(".next,.timeout").forEach((el) => { el.classList.remove("next", "timeout"); el.style.outlineColor = ""; });
+      if (pos < SONG.length) {
+        const el = keyEl(SONG[pos]);
+        if (el) { el.classList.add("next"); el.style.outlineColor = HAND_COLORS[handForIndex(pos)]; }
+        noteActiveAt = performance.now();
+      }
+    }
+
+    // Canvas roll: completed notes scroll left, expected note pulses at the play line.
+    function drawRoll(nowMs) {
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const lanes = Math.max(SONG.length, 1);
+      const laneW = W / lanes;
+      ctx.fillStyle = "#0b0f19";
+      for (let i = 0; i < lanes; i++) ctx.fillRect(i * laneW + 1, 0, laneW - 2, H);
+      const speed = 0.11 * tempoSteps[tempoIdx];
+      SONG.forEach((midi, i) => {
+        const age = pos - i;
+        const y = H - 24 - (i - pos) * 46 - ((nowMs * speed) % 46);
+        if (y < -20 || y > H) return;
+        const k = byMidi[midi];
+        if (!k) return;
+        ctx.fillStyle = i < pos ? "#164e63" : (i === pos ? "#38bdf8" : HAND_COLORS[handForIndex(i)]);
+        const x = i * laneW + laneW * 0.2;
+        ctx.fillRect(x, Math.max(6, y), laneW * 0.6, 26);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(`${k.name} (${k.key})`, x + 6, Math.max(22, y + 17));
+      });
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(0, H - 8, W, 3);
+      requestAnimationFrame(drawRoll);
+    }
+
+    function setHint(text) { hintBar.textContent = text; srStatus.textContent = text; }
+    function updateScore() {
+      document.getElementById("scorePos").textContent = `Note ${Math.min(pos + 1, SONG.length)} of ${SONG.length} (${hand})`;
+      document.getElementById("scoreJudgment").textContent = `Judgment ${lastJudgment}`;
+      document.getElementById("scoreCombo").textContent = `Combo ${combo}`;
+      const total = perfect + good + missed;
+      const acc = total ? Math.round(((perfect + good * 0.7) / total) * 1000) / 10 : null;
+      document.getElementById("scoreAcc").textContent = `Accuracy ${acc === null ? "—" : acc + "%"}`;
+    }
+    async function updateGrade() {
+      const el = document.getElementById("scoreGrade");
+      try {
+        const res = await fetch("/api/scoring/evaluate", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ perfectHits: perfect, goodHits: good, missedNotes: missed, maxCombo }),
+        });
+        if (!res.ok) throw new Error("scoring unavailable");
+        const data = await res.json();
+        el.textContent = `Grade ${data.report.grade} (${data.report.finalScore})`;
+      } catch (e) { el.textContent = "Grade — (offline)"; }
+    }
+
+    // Wait blocks until the correct note. Play-along scores timing and moves on.
+    function armTimeout() {
+      clearTimeout(waitTimer);
+      if (mode !== "wait") return;
+      waitTimer = setTimeout(() => {
+        if (pos >= SONG.length) return;
+        const want = byMidi[SONG[pos]];
+        if (want) keyEl(want.midi).classList.add("timeout");
+        setHint(`Still waiting: press ${want.key} for ${want.name}.`);
+      }, 3000);
+    }
+    function starsFor(acc) { return acc >= 98 ? 5 : acc >= 90 ? 4 : acc >= 80 ? 3 : acc >= 70 ? 2 : 1; }
+    function showEnd() {
+      const total = perfect + good + missed;
+      const acc = total ? Math.round(((perfect + good * 0.7) / total) * 1000) / 10 : 100;
+      const stars = starsFor(acc);
+      document.getElementById("endStars").textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
+      document.getElementById("endStats").textContent = `${SONG.length} notes (${hand}, ${mode}) — Perfect ${perfect}, Good ${good}, Miss ${missed}, Combo ${maxCombo}, ${acc}%`;
+      document.getElementById("endPanel").hidden = false;
+    }
+    function hideEnd() { document.getElementById("endPanel").hidden = true; }
+    function advance(fromLoop) {
+      pos += 1;
+      if (loop && loopA !== null && loopB !== null) {
+        const lo = Math.min(loopA, loopB), hi = Math.max(loopA, loopB);
+        if (pos > hi) { pos = Math.max(0, lo); updateScore(); markNext(); armTimeout(); return; }
+      }
+      if (pos >= SONG.length) {
+        clearTimeout(waitTimer);
+        updateScore(); updateGrade(); markNext(); showEnd();
+        const segA = (loopA !== null && loopB !== null) ? Math.min(loopA, loopB) : 0;
+        if (loop) setTimeout(() => reset(segA), 1400);
+        else setHint(`Done: ${SONG.length} of ${SONG.length} (${hand}, ${mode}). Press Restart or retry a stretch.`);
+        return;
+      }
+      updateScore(); markNext(); armTimeout();
+    }
+    function pressNote(midi, via) {
+      if (pos >= SONG.length) return;
+      hideEnd();
+      tone(midi);
+      const want = byMidi[SONG[pos]];
+      if (!want) { pos += 1; updateScore(); markNext(); armTimeout(); return; }
+      const got = byMidi[midi] || { name: (typeof noteName === "function" ? noteName(midi) : `MIDI ${midi}`), key: "?" };
+      if (midi === want.midi) {
+        if (mode === "wait") {
+          perfect += 1; combo += 1; maxCombo = Math.max(maxCombo, combo); lastJudgment = "Perfect";
+          flash(midi, "correct");
+          setHint(`Good: ${want.name}. Next is ${pos + 1 < SONG.length ? byMidi[SONG[pos + 1]].name + " — press " + byMidi[SONG[pos + 1]].key : "done"}.`);
+          advance(false);
+        } else {
+          const dt = Math.max(0, performance.now() - noteActiveAt - calibMs);
+          if (dt <= 200) { perfect += 1; combo += 1; lastJudgment = "Perfect"; }
+          else if (dt <= 450) { good += 1; combo += 1; lastJudgment = "Great"; }
+          else if (dt <= 800) { good += 1; combo += 1; lastJudgment = "Good"; }
+          else { missed += 1; combo = 0; lastJudgment = "Late"; if (firstMissIdx === null) firstMissIdx = pos; }
+          maxCombo = Math.max(maxCombo, combo);
+          flash(midi, dt <= 800 ? "correct" : "wrong");
+          setHint(dt <= 800 ? `${lastJudgment}: ${want.name} in ${Math.round(dt)}ms.` : `Late: ${want.name} took ${Math.round(dt)}ms — counted as miss, moving on.`);
+          advance(false); updateGrade();
+        }
+      } else {
+        missed += 1; combo = 0; lastJudgment = "Miss"; if (firstMissIdx === null) firstMissIdx = pos;
+        flash(midi, "wrong");
+        setHint(`That was ${got.name} (${got.key}) — this note needs ${want.name} (${want.key}).`);
+        updateScore(); updateGrade(); armTimeout();
+      }
+    }
+
+    let keyToMidi = Object.fromEntries(OCTAVE.map((k) => [k.key.toLowerCase(), k.midi]));
+    function rebuildKeyMap() { keyToMidi = Object.fromEntries(OCTAVE.map((k) => [k.key.toLowerCase(), k.midi])); }
+    function setOctave(base) {
+      const prev = octaveBase;
+      octaveBase = base;
+      OCTAVE = makeOctave(octaveBase); byMidi = Object.fromEntries(OCTAVE.map((k) => [k.midi, k]));
+      rebuildKeyMap(); buildKeyboard(); markNext();
+      const names = { 48: "C3", 60: "C4", 72: "C5" };
+      document.getElementById("octaveBtn").textContent = `Octave: ${names[octaveBase]}`;
+      document.getElementById("keyboard").setAttribute("aria-label", `One octave piano keyboard ${names[octaveBase]} to ${noteName(octaveBase + 12)}`);
+      const raw = handSections.both.map((m) => m + (octaveBase - prev));
+      setSong(raw, "Transposed exercise");
+    }
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === " ") { sustainHold = true; ev.preventDefault(); return; }
+      const lk = ev.key.toLowerCase();
+      if (lk === "z") { ev.preventDefault(); if (octaveBase !== 48) setOctave(octaveBase === 72 ? 60 : 48); return; }
+      if (lk === "x") { ev.preventDefault(); if (octaveBase !== 72) setOctave(octaveBase === 48 ? 60 : 72); return; }
+      if (ev.repeat) return;
+      const midi = keyToMidi[lk];
+      if (midi !== undefined) { ev.preventDefault(); pressNote(midi, "key"); }
+    });
+    document.addEventListener("keyup", (ev) => {
+      if (ev.key === " ") sustainHold = false;
+    });
+    function updateAbBtn() {
+      const el = document.getElementById("abBtn");
+      el.textContent = (loopA === null) ? "A-B: off" : (loopB === null ? `A-B: A=${loopA + 1}` : `A-B: ${Math.min(loopA, loopB) + 1}–${Math.max(loopA, loopB) + 1}`);
+      el.setAttribute("aria-pressed", String(loopA !== null));
+    }
+    document.getElementById("modeBtn").addEventListener("click", (ev) => {
+      mode = mode === "wait" ? "play-along" : "wait";
+      ev.currentTarget.textContent = `Mode: ${mode === "wait" ? "wait" : "play-along"}`;
+      ev.currentTarget.setAttribute("aria-pressed", String(mode !== "wait"));
+      reset();
+    });
+    document.getElementById("tempoBtn").addEventListener("click", (ev) => {
+      tempoIdx = (tempoIdx + 1) % tempoSteps.length;
+      const pct = Math.round(tempoSteps[tempoIdx] * 100);
+      ev.currentTarget.textContent = `Tempo: ${pct}%`;
+      ev.currentTarget.setAttribute("aria-pressed", String(tempoSteps[tempoIdx] !== 1));
+      restartMetro();
+    });
+    document.getElementById("metroBtn").addEventListener("click", (ev) => {
+      metroOn = !metroOn; restartMetro();
+      ev.currentTarget.textContent = metroOn ? "Metronome: on" : "Metronome: off";
+      ev.currentTarget.setAttribute("aria-pressed", String(metroOn));
+    });
+    document.getElementById("calibBtn").addEventListener("click", (ev) => {
+      calibIdx = (calibIdx + 1) % calibSteps.length;
+      calibMs = calibSteps[calibIdx];
+      ev.currentTarget.textContent = `Calib: ${calibMs}ms`;
+      ev.currentTarget.setAttribute("aria-pressed", String(calibMs !== 0));
+    });
+    document.getElementById("loopBtn").addEventListener("click", (ev) => {
+      loop = !loop;
+      ev.currentTarget.textContent = loop ? "Loop: on" : "Loop: off";
+      ev.currentTarget.setAttribute("aria-pressed", String(loop));
+    });
+    document.getElementById("abBtn").addEventListener("click", () => {
+      if (loopA === null) loopA = Math.min(pos, SONG.length - 1);
+      else if (loopB === null) loopB = Math.min(pos, SONG.length - 1);
+      else { loopA = null; loopB = null; }
+      updateAbBtn();
+    });
+    document.getElementById("labelBtn").addEventListener("click", (ev) => {
+      labelMode = labelMode === "both" ? "note" : labelMode === "note" ? "key" : "both";
+      ev.currentTarget.textContent = `Labels: ${labelMode}`;
+      ev.currentTarget.setAttribute("aria-pressed", String(labelMode !== "both"));
+      applyLabels();
+    });
+    document.getElementById("volumeBtn").addEventListener("click", (ev) => {
+      volumeLevel = volumeLevel === 1 ? 0.5 : volumeLevel === 0.5 ? 0 : 1;
+      ev.currentTarget.textContent = volumeLevel === 1 ? "Volume: 100%" : volumeLevel === 0.5 ? "Volume: 50%" : "Volume: muted";
+      ev.currentTarget.setAttribute("aria-pressed", String(volumeLevel > 0));
+    });
+    document.getElementById("sustainBtn").addEventListener("click", (ev) => {
+      sustainLatch = !sustainLatch;
+      ev.currentTarget.textContent = sustainLatch ? "Sustain: on" : "Sustain: off";
+      ev.currentTarget.setAttribute("aria-pressed", String(sustainLatch));
+    });
+    document.getElementById("toneBtn").addEventListener("click", async (ev) => {
+      if (toneMode === "synth") {
+        toneMode = "sample";
+        ev.currentTarget.textContent = "Tone: sample";
+        ev.currentTarget.setAttribute("aria-pressed", "true");
+        const probe = await ensureSample(SONG[pos] || octaveBase);
+        if (!probe) setHint("No local samples found in samples/ — playing synth. Vendor piano WAVs to enable sampled tone.");
+        else setHint("Sample tone ready. Missing notes still fall back to synth.");
+      } else {
+        toneMode = "synth";
+        ev.currentTarget.textContent = "Tone: synth";
+        ev.currentTarget.setAttribute("aria-pressed", "false");
+      }
+    });
+    document.getElementById("octaveBtn").addEventListener("click", () => {
+      setOctave(octaveBase === 60 ? 72 : octaveBase === 72 ? 48 : 60);
+    });
+    let midiAccess = null;
+    document.getElementById("midiBtn").addEventListener("click", async (ev) => {
+      const btn = ev.currentTarget;
+      if (!navigator.requestMIDIAccess) { btn.textContent = "MIDI: n/a"; setHint("Web MIDI is not available in this browser. Use QWERTY, touch, or mouse."); return; }
+      try {
+        midiAccess = midiAccess || await navigator.requestMIDIAccess();
+        let n = 0;
+        midiAccess.inputs.forEach((input) => {
+          n += 1;
+          input.onmidimessage = (msg) => {
+            const [st, note, vel] = msg.data;
+            if ((st & 0xF0) === 0x90 && vel > 0) {
+              if (byMidi[note]) pressNote(note, "midi");
+              else setHint(`MIDI note ${noteName(note)} is outside the ${noteName(octaveBase)} octave.`);
+            }
+          };
+        });
+        btn.textContent = n ? `MIDI: ${n} on` : "MIDI: none";
+        btn.setAttribute("aria-pressed", String(n > 0));
+        setHint(n ? `MIDI ready: ${n} input(s). Play the highlighted key.` : "No MIDI inputs found. Check the USB connection, then click MIDI again.");
+      } catch (e) { btn.textContent = "MIDI: blocked"; setHint("MIDI permission was blocked. Use QWERTY, touch, or mouse."); }
+    });
+    document.getElementById("handBtn").addEventListener("click", (ev) => {
+      hand = hand === "both" ? "left" : hand === "left" ? "right" : "both";
+      SONG = handSections[hand] || handSections.both;
+      ev.currentTarget.textContent = `Hands: ${hand}`;
+      ev.currentTarget.setAttribute("aria-pressed", String(hand !== "both"));
+      document.getElementById("songMeta").textContent = `${document.getElementById("songSelect").selectedOptions[0].text}: ${SONG.length} notes (${hand})`;
+      reset();
+    });
+    document.getElementById("songSelect").addEventListener("change", (ev) => {
+      const v = ev.target.value;
+      if (v === "server" || v.startsWith("server:")) { loadSong(); return; }
+      const ex = EXERCISES[v];
+      if (ex) setSong(transposeToBase(ex.notes, octaveBase), ex.title);
+    });
+    document.getElementById("voiceSelect").addEventListener("change", (ev) => {
+      voiceOsc = ev.target.value;
+    });
+    function parseMidiBuffer(buf) {
+      const bytes = new Uint8Array(buf);
+      const out = [];
+      let i = 0;
+      const readVar = () => { let v = 0; for (let k = 0; k < 4 && i < bytes.length; k++) { const b = bytes[i++]; v = (v << 7) | (b & 0x7F); if (!(b & 0x80)) break; } return v; };
+      if (String.fromCharCode(...bytes.slice(0, 4)) !== "MThd") return out;
+      i = 4; const hdrLen = (bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]; i += 4 + hdrLen;
+      let status = 0;
+      while (i + 8 <= bytes.length) {
+        const kind = String.fromCharCode(...bytes.slice(i, i + 4));
+        const len = (bytes[i + 4] << 24) | (bytes[i + 5] << 16) | (bytes[i + 6] << 8) | bytes[i + 7];
+        i += 8;
+        const end = Math.min(bytes.length, i + len);
+        if (kind === "MTrk") {
+          let running = 0;
+          while (i < end) {
+            readVar();
+            if (i >= end) break;
+            let b = bytes[i];
+            if (b >= 0x80) { running = b; i += 1; } else { b = running; }
+            const type = running & 0xF0;
+            if (type === 0x90 || type === 0x80) {
+              if (i + 1 >= end) break;
+              const note = bytes[i], vel = bytes[i + 1]; i += 2;
+              if (type === 0x90 && vel > 0) out.push(note);
+            } else if (type === 0xC0 || type === 0xD0) { i += 1; }
+            else if (type === 0xA0 || type === 0xB0 || type === 0xE0) { i += 2; }
+            else if (running === 0xFF) { i += 1; if (i >= end) break; const ll = bytes[i++]; i += ll; }
+            else if (running === 0xF0 || running === 0xF7) { while (i < end && bytes[i++] !== 0xF7) {} }
+            else { i += 1; }
+            void status;
+          }
+        }
+        i = end;
+      }
+      return out;
+    }
+    document.getElementById("midiFile").addEventListener("change", async (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      try {
+        const notes = parseMidiBuffer(await f.arrayBuffer());
+        const fitted = notes.filter((m) => m >= octaveBase && m <= octaveBase + 12);
+        if (fitted.length >= 4) { document.getElementById("songSelect").value = "c-major"; setSong(fitted.slice(0, 32), f.name.replace(/\.midi?$/i, "")); }
+        else setHint(`${f.name}: found ${notes.length} notes, ${fitted.length} in ${noteName(octaveBase)} octave. Need 4+. Try Octave shift or another file.`);
+      } catch (e) { setHint(`${f.name} could not be parsed as SMF. Using current song.`); }
+    });
+    function reset(startAt) {
+      pos = typeof startAt === "number" ? startAt : 0;
+      perfect = 0; good = 0; missed = 0; combo = 0; maxCombo = 0; lastJudgment = "—"; firstMissIdx = null;
+      hideEnd();
+      const k = byMidi[SONG[pos]];
+      setHint(k ? `Press ${k.key} for ${k.name} — the highlighted key plays the first note.` : "No notes in range. Pick another song or octave.");
+      updateScore(); updateGrade(); markNext(); armTimeout();
+    }
+    document.getElementById("restartBtn").addEventListener("click", () => reset(0));
+    document.getElementById("retryWeakBtn").addEventListener("click", () => reset(firstMissIdx === null ? 0 : firstMissIdx));
+    document.getElementById("endCloseBtn").addEventListener("click", hideEnd);
+    buildKeyboard(); rebuildKeyMap(); updateAbBtn(); reset(0); updateGrade(); requestAnimationFrame(drawRoll); populateServerSongs();
+  </script>
+</body>
+</html>

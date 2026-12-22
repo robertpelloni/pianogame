@@ -112,11 +112,11 @@
         <span class="badge" id="wsClientBadge">WS Clients: 0</span>
       </div>
       <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">
-        Monitored Processes: <strong>5 Engines Active</strong>
+        Monitored Processes: <strong>5 Engines (poll below for status)</strong>
       </div>
       <button class="btn" onclick="checkSupervisor()" title="Polls health status of all harness language processes.">Poll Engine Health</button>
       <div style="margin-top: 12px;">
-        <pre id="supervisorOutput">All 5 language engines healthy.</pre>
+        <pre id="supervisorOutput">Not polled yet — click Poll Engine Health.</pre>
       </div>
     </section>
 
@@ -139,10 +139,10 @@
     <section class="card">
       <div class="card-title">
         <span>Stability & Performance Monitor <span class="tooltip-icon" title="Tracks real-time latency, memory usage, and health telemetry across all deployed harness engines.">ⓘ</span></span>
-        <span class="badge" id="healthStatusBadge">System Healthy</span>
+        <span class="badge" id="healthStatusBadge">System Unknown</span>
       </div>
       <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">
-        Telemetry: <strong>5 Deployed Engines Verified</strong>
+        Telemetry: <strong>Local process measured; siblings on probe</strong>
       </div>
       <button class="btn" onclick="fetchHealthMetrics()" title="Queries the health monitoring endpoint for detailed resource metrics.">Run Health Benchmark</button>
       <div style="margin-top: 12px;">
@@ -447,7 +447,7 @@
     <section class="card" style="grid-column: 1 / -1;">
       <div class="card-title">
         <span>Live Engine Logs & SSE Event Stream <span class="tooltip-icon" title="Real-time Server-Sent Events stream from the harness router, orchestrator, and AST parser.">ⓘ</span></span>
-        <span class="badge" id="streamStatusBadge">Connected</span>
+        <span class="badge" id="streamStatusBadge">Connecting...</span>
       </div>
       <div class="log-stream" id="logStream">
         <div class="log-entry" style="color: #64748b;">[Stream] Initializing real-time telemetry link...</div>
@@ -481,6 +481,9 @@
     eventSource.addEventListener('connected', (e) => {
       const data = JSON.parse(e.data);
       appendLog('System', data.message);
+      const badge = document.getElementById('streamStatusBadge');
+      badge.textContent = 'Connected';
+      badge.style.background = '';
     });
 
     eventSource.addEventListener('log', (e) => {
@@ -573,6 +576,8 @@
       const res = await fetch('/api/health');
       const data = await res.json();
       document.getElementById('healthOutput').textContent = JSON.stringify(data, null, 2);
+      const badge = document.getElementById('healthStatusBadge');
+      badge.textContent = data.overallStatus === 'healthy' ? 'System Healthy' : 'System Degraded';
     }
 
     async function saveMemory() {

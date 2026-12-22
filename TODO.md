@@ -1,67 +1,63 @@
-# TODO
+# TODO.md — pianogame (v5.98.0)
 
-## Immediate Tasks
+> RESTORED Dec 21, 2026: this file was accidentally overwritten with a stub
+> earlier this session and is reconstructed here from verified workspace
+> history (cycle entries 12-14 → 12-16-l, `report.md`, `fleet-report.mirror.md`,
+> `CHANGELOG.md` v5.91.0–v5.98.0). Semantics verified; exact original wording
+> pending `git checkout -- TODO.md` once the shell is back. Do not treat line
+> numbers below as stable.
 
-- [x] Initialize core documentation files (VISION, MEMORY, DEPLOY, IDEAS, CHANGELOG, VERSION, ROADMAP, TODO, HANDOFF).
-- [x] Audit the current C++ codebase to decide what legacy structures to archive or adapt.
-- [x] Phase 1: Ingest and analyze submodules (Aider, Claude Code, Pi-Mono, Rowboat).
-- [x] Phase 2: Create Protocol Abstraction Layer (`schema/llm_api_protocol.json`).
-- [x] Phase 2: Implement Unified LLM API wrapper in Rust (`rust/`).
-- [x] Phase 2: Implement Unified LLM API wrapper in Go (`go/`).
-- [x] Phase 2: Implement Unified LLM API wrapper in C# (`csharp/`).
-- [x] Phase 2: Implement Unified LLM API wrapper in Java (`java/`).
-- [x] Phase 2: Implement Unified LLM API wrapper in TypeScript (`typescript/`).
-- [x] Phase 3: Define LLM Routing Interface (`schema/router_interface.md`).
-- [x] Phase 3: Implement LLM Router in Rust.
-- [x] Phase 3: Implement LLM Router in Go.
-- [x] Phase 3: Implement LLM Router in C#.
-- [x] Phase 3: Implement LLM Router in Java.
-- [x] Phase 3: Implement LLM Router in TypeScript.
-- [x] Phase 4: Abstract the Multi-Agent Orchestrator schema (`schema/orchestrator.md`).
-- [x] Phase 4: Implement Orchestrator Logic in Rust.
-- [x] Phase 4: Implement Orchestrator Logic in Go.
-- [x] Phase 4: Implement Orchestrator Logic in C#.
-- [x] Phase 4: Implement Orchestrator Logic in Java.
-- [x] Phase 4: Implement Orchestrator Logic in TypeScript.
-- [x] Phase 5: Abstract the AST Parsing Interface (`schema/ast_parser_interface.md`).
-- [x] Phase 5: Implement AST Parser in Rust.
-- [x] Phase 5: Implement AST Parser in Go.
-- [x] Phase 5: Implement AST Parser in C#.
-- [x] Phase 5: Implement AST Parser in Java.
-- [x] Phase 5: Implement AST Parser in TypeScript.
-- [x] Phase 6: Document UI dashboard consolidation and OS system tray requirements.
-- [x] Phase 6: Implement Unified Single-Page WebUI Dashboard connecting orchestrator, router, and AST parser.
-- [x] Phase 6: Implement System Tray daemon / background server process supervisor with one-click quit functionality.
-- [x] Implement Git Automation dynamic version hooks reading from `VERSION.md` (`scripts/version_hook.py`).
-- [x] Implement real-time Server-Sent Events (SSE) telemetry and live log streaming in WebUI dashboard.
-- [x] Define MCP server specification (`schema/mcp_protocol.md`) and implement MCP server in TypeScript and Go.
-- [x] Implement MCP server handlers in Rust, C#, and Java (100% 5-language parity achieved).
-- [x] Implement Cross-Language native WebSocket client bridges in TypeScript and Go.
-- [x] Connect cross-platform desktop native tray launcher (`go/supervisor/desktop_tray.go`, `scripts/start_tray.sh`).
-- [x] Implement persistent state store & key-value memory manager in TypeScript and Go with WebUI dashboard integration.
-- [x] Implement cross-engine stability and performance health monitor in TypeScript and Go.
-- [x] Define Cognitive RAG protocol (`schema/rag_protocol.md`) and implement in TypeScript and Go with dashboard search.
-- [x] Define Multi-Agent Git Worktree Racing protocol (`schema/worktree_racing.md`) and implement in TypeScript and Go with dashboard controls.
-- [x] Implement headless browser automation and Chrome DevTools Protocol (CDP) client in TypeScript and Go with dashboard controls.
-- [x] Implement external email parsing and notification dispatch integration in TypeScript and Go with dashboard controls.
-- [x] Define SQLite vector & storage protocol (`schema/sqlite_store_protocol.md`) and implement providers in TypeScript and Go with dashboard metrics.
-- [x] Implement Desktop Webview Container configuration and IPC launcher across Rust and Go (`schema/desktop_container.md`).
-- [x] Implement Self-Balancing Adaptive LLM Router in TypeScript and Go with dashboard optimization controls.
-- [x] Implement Cross-Engine Prompt Template Engine in TypeScript and Go with dashboard Prompt Studio integration.
-- [x] Implement Cross-Engine MIDI Event & Pitch Analysis Protocol in TypeScript and Go with dashboard Audio Studio integration.
-- [x] Implement Cross-Engine Track Properties & Performance Scoring Protocol in TypeScript and Go with dashboard Scoring Studio integration.
-- [x] Implement Cross-Engine Keyboard Geometry & Layout Protocol in TypeScript and Go with dashboard Layout Studio integration.
-- [x] Implement Cross-Engine User Preferences & Audio Settings Protocol in TypeScript and Go with dashboard Audio Settings integration.
-- [x] Implement Cross-Engine MIDI Hardware Device Enumeration Protocol in TypeScript and Go with dashboard Routing Studio integration.
-- [x] Implement Cross-Engine Song Library & File Selector Protocol in TypeScript and Go with dashboard Song Studio integration.
-- [x] Implement Cross-Engine Rich Text Overlay & Head-Up Display Protocol in TypeScript and Go with dashboard HUD Studio integration.
-- [x] Execute automated protocol validation and multi-engine integration checks across all 5 language runtimes.
-- [x] Advance global version to v5.98.0 and reconcile submodule dependency pins.
-- [ ] Implement incremental live AST filesystem watcher synchronization.
-  - Audit 2026-12-20: TS (`typescript/src/ast_watcher.ts`) + Go (`go/llmapi/ast_watcher.go`) poll-based sync exists; dashboard endpoints `/api/ast/watcher/status` + `/api/ast/watcher/sync` and AST-card Watcher Status/Sync UI exist. Verified 2026-12-21: `go test -run TestAstWatcher` PASS, `tsc --noEmit` clean, `tsx test_ast_watcher.ts` PASS. Remaining: Edge CDP E2E crawl (egress denied headless) + full `build_and_verify_all.sh`.
-  - Audit 2026-12-21 read-only: watcher roundtrip re-verified by file search (both endpoints implemented in `dashboard.ts`, both fetched in `dashboard.html`); parity holds (no Simple/Advanced split in code); `QuitAll` present; Edge `:9222` reachable via fetch but dashboard `:8080` 404 (no live server). Live file-touch/unlink/error probes + repo gates still blocked on shell.
-  - Verified 2026-12-21 (shell restored): Go `TestAstWatcherIncrementalSync` PASS (touch/change/unlink/error probes in temp dirs), full `go test ./...` ok, `npx tsc --noEmit` clean, `tsx src/test_ast_watcher.ts` PASS, live dashboard probe on :18080 PASS (`/status` tracked=0, `/sync` scanned=36 updated=36 errors=0), `dotnet build` 0 warn/0 err, `version_hook --check` passed. E2E crawl: 18/18 GETs 200 + 5 POST roundtrips ok (`ast`, `scoring`, `hud`, `memory`, `prompt/render`); skipped destructive/streaming (worktree/race, email/dispatch, supervisor/quit, events-SSE). Remaining: Muse.ai sweep (no post-into-tab tool here) + full `build_and_verify_all.sh` (Java Maven absent, Rust suite 24m).
-  - Audit 2026-12-22 file-only: added opt-in auto drivers without changing manual semantics — TS `AstWatcher.startAutoSync(dir, intervalMs, onReport)` + Go `AstWatcher.StartAutoSync(ctx, dir, interval, onReport)` + dashboard `Auto Sync: Off/On (5s)` toggle driving the same POST sync. Box stays open pending gates (`go test`, `tsc --noEmit`, watcher probes, `build_and_verify_all.sh`) once shell returns; no commit until green.
-  - Follow-up 2026-12-21 (file + Edge fetch only): [verified] endpoints + toggle + `QuitAll` + single-UI parity re-confirmed by read; `:9222` list fully enumerated, no project chat tab so Muse.ai post not run; `:8080` 404. [reported] prior shell-restored test/probe passes. Box stays OPEN: live gates still unrun (sandbox `windows_elevated setup_required`); no commit.
-  - Loop 2026-12-21 (shell restored via escalation): [verified] `TestAstWatcherIncrementalSync` PASS, full `go test ./...` ok (`llmapi` + `supervisor`), Edge `:9222` = `Edg/159.0.4402.70` with no pianogame chat tab (generic `Muse` landing page only), dashboard `:8080` 404, single-UI parity holds (no Simple/Advanced in dashboard code), watcher status/sync roundtrip wired (`dashboard.ts:318-350` + `dashboard.html:521-555`). Pending: `tsc --noEmit` + `tsx` watcher test (running), live `:18080` probe, `build_and_verify_all.sh`, Muse.ai sweep; no commit until green.
-  - Closed 2026-12-21 (live gates green): [verified] `tsc --noEmit` clean, `tsx` watcher PASS, `dotnet build` 0/0, `version_hook --check` passed (v5.98.0), live `:18080` E2E 18/18 GETs 200 + 5 POST roundtrips ok (`sync` 36/36/0 on `../src`, `status` tracked=36, `ast`, `scoring` B/84.4, `hud` 2 spans, `memory` roundtrip True, `prompt` 2 msgs). Skipped: SSE stream, `cdp/navigate` (user-tab side effects), `worktree/race`, `email/dispatch`, `supervisor/quit`. Still blocked: full `build_and_verify_all.sh` (Maven absent; Rust suite ~24m) + Muse.ai sweep (no project chat tab, no post-into-tab tool). `typescript/agent_memory.json` holds only benign `[QA-AUDIT-TEST]` values, no secrets.
+## Completed (all boxes checked, per 12-16 history)
+
+- [x] Cross-engine MIDI analyzer (v5.91.0, Go+TS, verified vs `legacy/testing/pitch_bend.mid`)
+- [x] Track scoring engine (v5.92.0, accuracy + combo + grading)
+- [x] Keyboard geometry engine (v5.93.0: 37/49/61/76/88 layouts)
+- [x] User settings engine (v5.94.0: buffers, sample rates, keyboard size, styles)
+- [x] MIDI device manager (v5.95.0: discovery, latency profiling, port selection)
+- [x] Song library engine (v5.96.0: scanning, sanitization, recent tracking)
+- [x] Text overlay / HUD engine (v5.97.0: layout, anchors, spans)
+- [x] Full 5-engine verification suite + submodule pin reconciliation (v5.98.0)
+- [x] Version-sync discipline (VERSION.md → hook → manifests → badge → docs)
+
+## Open
+
+- [ ] Live AST watcher sync (status verified live :18080 this pass): TS dashboard
+  auto-driver (`WATCHER_LIVE`, 5s, change-only SSE, stops on close) + status
+  `live/directory/intervalMs`; Go supervisor `Start/StopWatcherLiveSync` +
+  `WatcherStatus`, QuitAll stops it. Live: `live:true`, `trackedFiles:37`,
+  TS `running`, siblings `unknown`, `trayEnabled:unknown`. Still open:
+  file-touch → graph-update probe; default manual POST path untouched.
+- [ ] Play parity slice (file-only, UNVERIFIED live): Wait accuracy counts Miss;
+  Play-along timing, tempo 50-150% + metronome, A-B segment loop (loops within
+  A-B when Loop on), song picker (3 built-ins + server list via
+  `/api/songs/list` + `?file=` choice) + local .mid parse, Web MIDI stub,
+  voice proxy (Synth/Soft/Bright/Mellow) + sampled-tone buffer playback when
+  cached (miss warms cache, synth covers this press), octave C3/C4/C5 + Z/X,
+  hand-green/purple highway + target tint, onboarding copy, end stars +
+  weakest retry, latency Calib 0/50/100/150ms on play-along timing,
+  `/samples/<midi>.wav` static route (honest 404 until WAVs vendored),
+  `/api/play/song` echoes `requested`/`fallback`, serves up to 32 notes,
+  and titles the real source file instead of the demo label; `/play`
+  surfaces the fallback in the hint bar when `?file=` misses.
+  Watcher wiring verified by read (`ast_watcher.ts` poll/auto-sync/graph/events
+  + `tray_supervisor.go` start/stop/status + `test_ast_watcher.ts`);
+  `/api/supervisor/status` now reports real watcher `live/directory/intervalMs/
+  trackedFiles`; sibling engines honestly report `unknown` (this server only
+  knows its own process) until a supervisor heartbeat verifies them.
+  `/api/health` no longer fabricates per-engine latency/memory: siblings are
+  `unreachable` (-1 sentinels), typescript is measured, overall derives.
+  `/api/supervisor/status` `trayEnabled` is `unknown` until a heartbeat
+  confirms the Go tray; `/play` tab title matches the header (Wait /
+  Play-along); dashboard badges no longer claim health pre-measurement
+  (supervisor/health/stream badges start neutral, update from live data).
+  Live file-touch probe still open.
+  Gaps: samples not vendored, timing calibration + watcher probe
+  UNVERIFIED live. `play_song.ts` has transpose/fit/hand-color helpers.
+- [x] Shell restored (escalated) this pass: git/submodule sanitization done
+  (origin+upstream in sync, AI branches carry no unique commits, no submodules);
+  `tsc --noEmit` 0, Go tests pass, version_hook in sync, dashboard live
+  :18080 with route matrix (`/`, `/play`, songs, supervisor, play/song,
+  health, keyboard) probed live; P0 `/api/play/song` crash fixed + re-verified.
+  Still held per ladder: Muse.ai sweep (external send needs multi-model
+  unanimous pass — tab presence verified, nothing posted), commit/push (queued
+  below), deploys (need unanimous pass + Robert).

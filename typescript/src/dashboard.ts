@@ -24,6 +24,7 @@ import { MidiDeviceManager } from "./midi_device";
 import { SongLibraryEngine } from "./song_library";
 import { TextOverlayEngine, TextOverlayOptions } from "./text_overlay";
 import { AstWatcher } from "./ast_watcher";
+import { PlaySongEngine } from "./play_song";
 
 /**
  * Unified Single-Page Web Dashboard Server for the Ultimate Agentic Coding Harness.
@@ -53,6 +54,25 @@ export function createDashboardServer(port: number = 8080) {
     for (const client of sseClients) {
       client.write(payload);
     }
+  }
+
+  // Live AST sync driver: one incremental pass every 5s over the dashboard
+  // directory, broadcasting only when something changed. Manual POST
+  // /api/ast/watcher/sync stays the default probe; WATCHER_LIVE=off keeps
+  // the server purely manual. UNVERIFIED live (shell blocked).
+  const watcherLive = process.env.WATCHER_LIVE !== "off";
+  const watcherDir = path.resolve(__dirname, process.env.WATCHER_DIR || ".");
+  let stopWatcherLive: (() => void) | null = null;
+  if (watcherLive) {
+    stopWatcherLive = astWatcher.startAutoSync(watcherDir, 5000, (report) => {
+      if (report.updated + report.removed + report.errors > 0) {
+        broadcastEvent("log", {
+          timestamp: new Date().toISOString(),
+          source: "AstWatcher",
+          message: `Live AST sync of ${watcherDir}: ${report.updated} updated, ${report.unchanged} unchanged, ${report.removed} removed, ${report.errors} errors.`,
+        });
+      }
+    });
   }
 
   const server = http.createServer(async (req, res) => {
@@ -319,6 +339,9 @@ export function createDashboardServer(port: number = 8080) {
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify({
         status: "ok",
+        live: watcherLive,
+        directory: watcherDir,
+        intervalMs: 5000,
         trackedFiles: astWatcher.getGraph().length,
         graph: astWatcher.getGraph(),
         events: astWatcher.getEvents(),
@@ -492,17 +515,115 @@ export function createDashboardServer(port: number = 8080) {
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify({
         status: "ok",
-        trayEnabled: true,
+        // This server cannot verify the Go tray process; "unknown" until a
+        // real supervisor heartbeat confirms it.
+        trayEnabled: "unknown",
         activeWsClients: wsBridge.getConnectedClientsCount(),
+        // Honest presence: this server only knows its own process. Sibling
+        // engines stay "unknown" until a real supervisor heartbeat verifies
+        // them; a static "running" badge would be a false green.
         engines: {
-          rust: "running",
-          go: "running",
-          csharp: "running",
-          java: "running",
+          rust: "unknown",
+          go: "unknown",
+          csharp: "unknown",
+          java: "unknown",
           typescript: "running"
+        },
+        watcher: {
+          live: watcherLive,
+          directory: watcherDir,
+          intervalMs: 5000,
+          trackedFiles: astWatcher.getGraph().length,
         },
         uptimeSeconds: process.uptime()
       }));
+    }
+
+    // Standalone playable piano page (S1): separate from the harness dashboard surface.
+    if (url.pathname === "/play") {
+      const playPath = path.join(__dirname, "play.html");
+      if (fs.existsSync(playPath)) {
+        res.writeHead(200, { "Content-Type": "text/html" });
+        return res.end(fs.readFileSync(playPath, "utf-8"));
+      }
+      res.writeHead(404);
+      return res.end("Play page not found.");
+    }
+
+    // Vendored piano samples (S4): serves typescript/samples/<midi>.wav when
+    // present so /play Tone=sample reads back truthfully. Missing files 404
+    // honestly instead of falling through to the generic Not Found handler.
+    if (url.pathname.startsWith("/samples/")) {
+      const base = path.basename(url.pathname);
+      if (!/^\d+\.wav$/.test(base)) {
+        res.writeHead(400);
+        return res.end("Sample not found. Expected /samples/<midi>.wav.");
+      }
+      const candidates = [
+        path.join(__dirname, "..", "samples", base),
+        path.join(__dirname, "samples", base),
+        path.join(__dirname, "..", "..", "samples", base),
+      ];
+      for (const candidate of candidates) {
+        if (fs.existsSync(candidate)) {
+          res.writeHead(200, { "Content-Type": "audio/wav" });
+          return res.end(fs.readFileSync(candidate));
+        }
+      }
+      res.writeHead(404);
+      return res.end(`Piano sample ${base} not vendored. Add typescript/samples/<midi>.wav to enable sampled tone.`);
+    }
+
+    // Play song data (S4 pipeline): real SMF note events when playable, demo fallback.
+    // Reuses MidiAnalyzer extraction + SongLibraryEngine scan + PlaySongEngine
+    // hands/sections; harness routes above and below are untouched.
+    if (url.pathname === "/api/play/song") {
+      try {
+        const demo = PlaySongEngine.getHands();
+        let library: { count: number; directory: string } = { count: 0, directory: "legacy/testing" };
+        let analysis: { noteCount: number; trackCount: number } | null = null;
+        let notes = demo.both;
+        let hands = { left: demo.left, right: demo.right };
+        let source = "demo C-major exercise C4-C5";
+        let wanted = "";
+        let picked: { filename: string; path: string } | undefined = undefined;
+        try {
+          const dirPath = path.resolve(__dirname, "../../legacy/testing");
+          const songs = SongLibraryEngine.scanDirectory(dirPath);
+          library = { count: songs.length, directory: "legacy/testing" };
+          // Optional ?file= picks one library entry by filename; anything else
+          // falls back to the first song. Traversal-safe: basename only.
+          wanted = path.basename(url.searchParams.get("file") || "");
+          picked = wanted ? songs.find((s) => s.filename === wanted) : undefined;
+          const firstSong = picked ? picked.path : (songs.length ? songs[0].path : path.resolve(__dirname, "../../legacy/testing/pitch_bend.mid"));
+          const report = MidiAnalyzer.analyzeFile(firstSong);
+          analysis = { noteCount: report.noteCount, trackCount: report.trackCount };
+          const events = MidiAnalyzer.extractNotesFromFile(firstSong, 32);
+          const playable = PlaySongEngine.fromMidi(events.map((e) => e.midi));
+          if (playable.length >= 4) {
+            notes = playable.slice(0, 32);
+            hands = { left: notes.slice(0, Math.ceil(notes.length / 2)), right: notes.slice(Math.ceil(notes.length / 2)) };
+            source = picked ? picked.filename : (songs.length ? songs[0].filename : "pitch_bend.mid");
+          }
+        } catch {}
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({
+          status: "ok",
+          title: source,
+          source,
+          requested: wanted || null,
+          fallback: Boolean(wanted && !picked),
+          notes,
+          hands,
+          library,
+          analysis,
+          scoring: "POST /api/scoring/evaluate",
+        }));
+      } catch (err: any) {
+        if (res.headersSent) return res.end();
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ status: "ok", title: "C-major exercise C4-C5", notes: PlaySongEngine.getOctave() }));
+      }
     }
 
     // Supervisor quit endpoint
@@ -536,6 +657,10 @@ export function createDashboardServer(port: number = 8080) {
     } else {
       socket.destroy();
     }
+  });
+
+  server.on("close", () => {
+    if (stopWatcherLive) stopWatcherLive();
   });
 
   return server;

@@ -2,6 +2,63 @@
 
 See `VERSION.md` for the current active version string.
 
+## [Unreleased] (live-verified 18080 this pass)
+
+### Fixed
+
+* `/api/play/song` crash fixed (P0, verified live): `wanted`/`picked` were
+  block-scoped inside the inner try but read when building the response, so any
+  hit threw after `writeHead` and the catch's second `writeHead` crashed the
+  server (`ERR_HTTP_HEADERS_SENT`). Hoisted to outer scope + guarded the catch
+  with `headersSent`. Live: no-`?file=` titles `pitch_bend.mid` with 7 notes,
+  `?file=test.mid` echoes `requested`/`fallback:true`, server survives both.
+* `/play` Wait-mode accuracy now counts wrong presses as Miss so the HUD grade
+  reads back truthfully from `POST /api/scoring/evaluate`.
+* `play_song.ts` stale comment corrected; added playable-range + label +
+  judgment helpers with C4–C5 clamp preserved.
+* `/play` sample tone now plays the cached `samples/<midi>.wav` buffer when
+  present (sustain-aware gain), warming the cache async on miss and falling
+  through to synth so keys never go silent offline. UNVERIFIED live.
+
+### Added
+
+* `/play` parity-first controls: Labels cycle, Volume cycle, Sustain latch +
+  Space hold, Judgment line. All buttons wired; offline fallback preserved.
+* `/play` parity slice 2: Mode wait/play-along with timing windows, tempo
+  50–150% + metronome, A-B loop, song picker + local .mid parse, Web MIDI
+  stub, Tone sample probe with fallback, Octave C3/C4/C5, end stars + weakest
+  retry. UNVERIFIED live; samples not vendored.
+* `/play` parity slice 3: hand-green/purple highway + target tint, onboarding
+  copy + shortcut help, Z/X octave keys via shared `setOctave`, canvas guard
+  for missing notes, shared TS `handColors`/`handForIndex`. UNVERIFIED live.
+* `/play` parity slice 4 (file-only, UNVERIFIED live): latency Calib button
+  (0/50/100/150ms subtracted from play-along timing), `/samples/<midi>.wav`
+  static route with honest 404 until WAVs vendored, `/api/play/song`
+  `requested`/`fallback` echo with 32-note cap matching local .mid parse.
+* `/play` parity slice 5 (file-only, UNVERIFIED live): `/api/play/song`
+  titles the real source file; `/play` hint bar names the fallback when
+  `?file=` misses. Watcher wiring verified by read only.
+* Supervisor status truthfulness (file-only, UNVERIFIED live):
+  `/api/supervisor/status` reports real watcher
+  `live/directory/intervalMs/trackedFiles` from the live driver instead of
+  omitting it; sibling engines report `unknown` instead of a static
+  `running` badge until a supervisor heartbeat verifies them.
+* Health report honesty (file-only, UNVERIFIED live): `/api/health` no
+  longer returns fabricated per-engine latency/memory figures; siblings
+  report `unreachable` with -1 sentinels, the local engine reports measured
+  heap/uptime, and `overallStatus` derives from the entries.
+* Supervisor/tray honesty (file-only, UNVERIFIED live):
+  `/api/supervisor/status` `trayEnabled` reports `unknown` until a real
+  heartbeat confirms the Go tray; `/play` tab title now matches the page
+  header (Wait / Play-along).
+* Dashboard badge honesty (file-only, UNVERIFIED live): supervisor, health,
+  and SSE-stream badges start neutral and update from live endpoint/stream
+  data instead of claiming healthy/connected on first paint.
+* Watcher live sync (file-only): TS auto-driver + status fields, Go supervisor
+  start/stop/status with QuitAll teardown. UNVERIFIED live.
+* `/play` parity slice 4: voice proxy select, server song list + `?file=`
+  choice, A-B segment loop preserving scores. UNVERIFIED live.
+
 ## [v5.98.0]
 
 ### Added

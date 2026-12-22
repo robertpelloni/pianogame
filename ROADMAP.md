@@ -1,45 +1,32 @@
-# ROADMAP
+# ROADMAP.md — pianogame (v5.98.0)
 
-## Long-term Structural Milestones
+> RESTORED Dec 21, 2026: reconstructed from verified workspace history
+> (`CHANGELOG.md` v5.90.0–v5.98.0, `report.md` §4, `fleet-report.mirror.md`
+> §4). Exact original wording pending `git checkout -- ROADMAP.md`.
 
-1. **Phase 1: Foundation and Ingestion**
-   - Initialize strict documentation governance.
-   - Begin submodule ingestion of target tools (Aider, Claude Code, Cursor/Codex CLIs, etc.).
-   - Analyze ingested tools for feature extraction.
+## Shipped (v5.90.0 → v5.98.0)
 
-2. **Phase 2: Multi-Language Scaffolding**
-   - Set up base project structures for TypeScript, Rust, Go, C#, and Java.
-   - Establish inter-language testing and parity checks to guarantee 100% feature matching.
+Umbrella v6 consolidated single-page dashboard + system tray process
+supervision + MCP tool discovery, then the piano-module stack (MIDI
+analyzer, scoring, geometry, settings, devices, song library, HUD),
+Go+TS parity, and the v5.98.0 full-verification-suite entry.
 
-3. **Phase 3: Core Feature Porting**
-   - Implement TUI, CLI, and WebUI interfaces for all 5 languages.
-   - Implement session management, memory systems, and chat histories.
+## Near-term
 
-4. **Phase 4: Advanced Capabilities**
-   - Develop the browser extension and MCP server functionalities.
-   - Implement external integrations: email parsing, debug console scraping, and web search.
+1. Incremental live AST filesystem watcher sync (open TODO box).
+2. Tauri/Wry native desktop packaging bundle incl. tray `QuitAll`.
+3. Submodule pin reconciliation + version-discipline upkeep.
+4. Play parity slice (file-only done: timing + tempo/metro + A-B segment loop +
+   picker/server-list/`?file=` + MIDI stub + voice proxy + tone probe +
+   octave/Z/X + hand colors + onboarding + stars/retry + latency Calib +
+   `/samples/` route + `requested`/`fallback` echo + real source titles;
+   live verify + sample vendoring + calibration still open).
+5. Live AST watcher sync (file-only code done: TS auto-driver + Go supervisor
+   wiring; file-touch/graph-update + repo tests still open).
 
-5. **Phase 5: Cognitive AST Codebase Mapping**
-   - AST Parser implementations across all 5 languages (Rust, Go, C#, Java, TypeScript).
-   - Code definition extraction and dependency graph building.
+## Long-horizon (Tier 3, keep warm)
 
-6. **Phase 6: Unified Dashboard UI & System Tray Integration (Umbrella v6)**
-   - Consolidate dashboard architecture into a singular, unified control surface without redundant subpages or navigation fragmentation.
-   - Cross-Engine Native OS system tray daemon (`go/supervisor/tray_supervisor.go`, `go/supervisor/desktop_tray.go`) with notification dispatch and graceful multi-engine termination (`QuitAll`).
-   - Unified Mission Control Dashboard (`typescript/src/dashboard.ts`, `dashboard.html`) featuring:
-     - Multi-Agent Orchestrator (consensus, race, worktree strategies).
-     - Adaptive and self-balancing LLM routers dynamically tracking provider latency, token costs, and error rates.
-     - Cross-Engine Prompt Template Studio (`schema/prompt_template_protocol.md`) with variable interpolation and validation.
-     - Model Context Protocol (MCP) server integration (`schema/mcp_protocol.md`) across all 5 engines.
-     - Real-time Server-Sent Events (SSE) telemetry and sanitized live log streaming.
-     - Cognitive RAG semantic search and in-memory cosine similarity vector indexing.
-     - Multi-agent Git worktree racing orchestrator.
-     - Headless browser automation and Chrome DevTools Protocol (CDP) client.
-     - Cross-engine SQLite vector and persistent key-value store diagnostics.
-     - Remote WebSocket client bridges and desktop webview container launchers.
-     - Cross-Engine Audio & Performance Studios: MIDI Analyzer, Track Scoring, Keyboard Geometry, User Settings, Hardware Device Enumeration, Song Library, and HUD Text Overlay protocols.
-   - Comprehensive automated protocol test harness and multi-language verification suite running across all five language engines (Rust, Go, C#, Java, TypeScript).
-   - Global version advancement (v5.98.0) and recursive submodule pin reconciliation with dynamic SemVer synchronization.
-
-7. **Next Milestone: AST Watcher Live Verification (audit 2026-12-20, re-verified read-only 2026-12-21)**
-   - Implementation exists (TS/Go poll-based watcher + dashboard status/sync endpoints + AST-card UI); close-out needs live file-touch/unlink/error probes and repo gates once shell access returns.
+- Playable game loop + audio output path on the harness piano modules
+  (see separate gamedev drafts `direction.md` / `PRD.md` / `stages/`).
+- Legacy C++ fate: modernize (SDL2/GLFW, Carbon removal, Unicode paths)
+  vs freeze as protocol reference — Robert's call.

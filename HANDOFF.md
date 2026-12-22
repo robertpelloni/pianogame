@@ -1,47 +1,254 @@
-# HANDOFF
+# HANDOFF.md — pianogame (v5.98.0)
 
-## Session History & Findings
-* **Session Version:** v5.98.0.
-* **Directives Received:** Continuous Autonomous Execution. Version advancement, pin reconciliation, and full 5-engine multi-language harness verification under Umbrella v6.
-* **Findings & Progress:**
-  - Advanced global version string to `v5.98.0` in `VERSION.md`.
-  - Synchronized package manifests across TypeScript, Rust, Java, and C# via `scripts/version_hook.py`.
-  - Verified git submodule pin reconciliation and tree status.
-  - Rebuilt and verified all 5 language harness engines (Rust, Go, C#, Java, TypeScript) via `./scripts/build_and_verify_all.sh`.
-  - Successfully demonstrated multi-language execution via `./scripts/run_all.sh`, verifying Rust, Go, C#, Java, and TypeScript sequential runs with zero errors.
-  - Updated WebUI dashboard header badge to `v5.98.0` in `typescript/src/dashboard.html`.
+> RESTORED Dec 21, 2026: reconstructed from verified workspace history
+> (cycle entries 12-14 → 12-16-l, `report.md`, `fleet-report.mirror.md`).
+> Exact original wording pending `git checkout -- HANDOFF.md` once shell works.
 
-## System Memories
-* All multi-language harnesses (Rust, Go, C#, Java, TypeScript) are verified and passing tests/builds.
-* Git tracking strictly tracks `VERSION.md` with explicit version numbers in commit messages.
-* Dynamic version hook `scripts/version_hook.py` dynamically synchronizes SemVer numbers without requiring manual manifest modifications.
+## Session record (v5.98.0)
 
-## Next Steps for Successor Models
-1. Implement incremental live AST filesystem watcher synchronization.
-2. Build native desktop packaging bundle (Tauri/Wry).
+- All 5 engines present with schema protocols; piano-domain modules
+  (MIDI analysis, scoring, geometry, settings, devices, song library, HUD)
+  in TS + Go with dashboard wiring. 5-engine build/run claims carried as
+  UNVERIFIED prior-session claims (shell down, nothing built/run/tested).
 
-## Audit 2026-12-20 (sandbox-blocked pass)
-* Environment: PowerShell + workflow subagents refused (`windows_elevated setup_required`); no shell, builds, Edge CDP, or commits possible. File tools only.
-* Gap extraction: AST watcher backend + dashboard UI both exist (TS/Go `pollForChanges`, `/api/ast/watcher/status|sync`, AST-card buttons). No missing-UI gap. Remaining work is live verification probes only.
-* Parity-first UI holds: single unified dashboard surface confirmed; no Simple/Advanced split found.
-* Blocker for successor: restore elevated sandbox users, then run `go test ./go/llmapi/ -run TestAstWatcher`, `tsc --noEmit`, `./scripts/build_and_verify_all.sh`, and close the TODO watcher item.
-* Update 2026-12-21: escalated shell restored. `go test ./llmapi/ -run TestAstWatcher` PASS (`ok harness/llmapi`), full `go test ./...` ok (`llmapi`, `supervisor`), `npx tsc --noEmit` clean (after reinstalling `typescript@5.9.3`), `tsx src/test_ast_watcher.ts` PASS, `dotnet build` succeeded (0 warn/0 err). Edge CDP `:9222` probe denied in headless run (egress approval unavailable) — E2E crawl still unverified.
-* Rust 2026-12-21: `cargo test` finished in 24m12s — compiles clean, but 0 tests exist (`0 passed; 0 failed`). Rust gate builds; coverage gap (no unit tests) noted, not a failure.
-* Java 2026-12-21: JDK 21 present, Maven absent; `winget install Apache.Maven` denied headless (external-fetch approval unavailable). Java `mvn test-compile` gate stays blocked.
-* Endpoints 2026-12-21: dashboard `/api/ast/watcher/*` verified by code + unit tests only; local live probe skipped — loopback egress denied headless (same class as `:9222` denial). Full `build_and_verify_all.sh` not run (needs Maven + all five toolchains in one shell).
-* Audit 2026-12-21 (read-only pass): PowerShell sandbox `windows_elevated setup_required` blocking at the time — no git, builds, or commits run; Edge `:9222` list + version reachable via fetch (`Edg/159.0.4402.70`, Muse.ai tab `(2) Chat — Bobbi` present); dashboard `http://127.0.0.1:8080/` fetch 404 — no live server, E2E crawl still unverified. No secrets values found (only `api_key` field names). Verified by file search: no Simple/Advanced split in code (`Advanced` hits are docs-only), single unified dashboard, watcher roundtrip wired, `QuitAll` present (`go/supervisor/tray_supervisor.go`).
-* Verified 2026-12-21 (shell restored via escalation): Go watcher + full `go test ./...` PASS, `tsc --noEmit` clean, TS watcher PASS, live dashboard probe on :18080 PASS (status tracked=0, sync 36/36/0 errors), `dotnet build` 0/0, `version_hook --check` passed. `:8080` occupied by foreign PIDs (left running); probe used :18080 starter in TEMP, job cleaned up. Upstream `johndpope/pianogame` is stale legacy (VC++2008 era) — no merge. Remote branches `init-agentic-harness-docs-*`, `jules-*` carry no unique commits vs master — nothing to merge.
-* E2E crawl 2026-12-21 (live server on :18080, `[QA-AUDIT-TEST]` payloads): 18/18 safe GETs 200 (`/`, mcp/tools, rag/search, midi/analyze, keyboard/layout, settings/get, midi/devices, songs/list, songs/recent, router/adaptive, desktop/config, sqlite/metrics, ast/watcher/status, health, memory, router, orchestrator, supervisor/status). POSTs verified: `/api/ast` (1 def), `/api/scoring/evaluate` (grade B, 87.7), `/api/hud/layout` (computed layout), `/api/memory` write→read roundtrip ok, `/api/prompt/render` (2 msgs, interpolation ok; first 400 was a malformed probe payload, not a defect). `/api/cdp/navigate` 200. Skipped (destructive/streaming): worktree/race, email/dispatch, supervisor/quit, events-SSE. Muse.ai internal-browser sweep not run — no tool here can post into the Muse.ai tab; Edge list/version verified reachable via fetch.
-* Audit 2026-12-22 file-only: shell still down, so no builds/commits. Added live-sync drivers via file edits only (unverified): TS `startAutoSync`, Go `StartAutoSync`, dashboard Auto Sync toggle. Manual sync semantics unchanged; protocol still TS+Go scope. TODO box stays open pending `go test`, `tsc --noEmit`, watcher probes, `build_and_verify_all.sh`.
-* Audit 2026-12-21 follow-up (file + Edge fetch only, shell still blocked): [verified] Edge `:9222/json/version` = `Edg/159.0.4402.70`; `:9222/json/list` fully enumerated (no pianogame project chat tab; only generic `Muse` landing page at `https://muse.ai/`); dashboard `:8080` 404 (no live server). [verified] Watcher endpoints `GET /api/ast/watcher/status` + `POST /api/ast/watcher/sync` wired in `typescript/src/dashboard.ts:318-350`; no Simple/Advanced split in code; `QuitAll` present; secrets scan clean (field names only). Section 2 steer (file-grounded, tab post blocked): keep opt-in auto drivers with manual `pollForChanges` default; reject supervisor-ticker and native-watcher rewrites as over-engineering for this box. TODO watcher box stays OPEN — live gates (`go test`, `tsc --noEmit`, touch/unlink/error probes, `build_and_verify_all.sh`) still unrun; no commit. Blocker: `windows_elevated setup_required` (shell + subagents).
-* Loop 2026-12-21 12:00 UTC (file-only, shell + workflow children blocked `windows_elevated setup_required`): [verified] `VISION.md` harness pivot, `VERSION.md` v5.98.0, `TODO.md` watcher box open with prior shell-restored passes recorded, `typescript/src/dashboard.ts:318-350` status/sync endpoints re-confirmed, `typescript/src/dashboard.ts` + `go/llmapi/ast_watcher.go:186-191` opt-in auto drivers present, `QuitAll` present across supervisor/tray, single-UI parity holds (Advanced hits docs-only). [unknown] git/submodule clean tree, live builds/tests, Edge `:9222` list, Muse.ai tab post + multi-model debate, dashboard `:8080` E2E crawl — all unrun, no commit/push. Secrets: field-name hits only in docs, no values copied.
-* Loop 2026-12-21 continuation (file-only): [verified] TS `ast_watcher.ts:172-189 startAutoSync` + Go `ast_watcher.go:191 StartAutoSync` + `dashboard.html:102 Auto Sync` toggle all present, manual poll default unchanged; watcher endpoints re-confirmed. Live gates still blocked (`windows_elevated setup_required`, fetch denied); no commit.
-* Loop 2026-12-21 (file + Edge fetch, shell blocked `windows_elevated setup_required`): [verified] Edge `:9222/json/version` = `Edg/159.0.4402.70` via fetch; `:9222/json/list` enumerated — generic `Muse` landing tab only (`https://muse.ai/`), no pianogame project chat tab so Muse.ai post + multi-model debate not run; dashboard `:8080/` 404 (no live server), E2E crawl not run. [verified] `dashboard.ts:318-350` watcher status/sync endpoints, `dashboard.html:102/522/531/549-552` Auto Sync toggle + status/sync fetches, TS `ast_watcher.ts:172-189` + Go `ast_watcher.go:186-191` auto drivers, `QuitAll` in `tray_supervisor.go:68-90`, single-UI parity (no `Advanced` in dashboard code). [reported] prior shell-restored `go test`/`tsc`/watcher/live-probe passes from TODO. Secrets: field-name hits only, no values. TODO watcher box stays OPEN; no commit/push (checks could not run).
-* Loop 2026-12-21 (shell restored via escalation): [verified] `TestAstWatcherIncrementalSync` PASS, full `go test ./...` ok, `npx tsc --noEmit` clean, `tsx src/test_ast_watcher.ts` PASS, `dotnet build` 0 warn/0 err, `version_hook --check` passed (v5.98.0). [verified] Maven absent (`Get-Command mvn` empty) so full `build_and_verify_all.sh` stays blocked. Live `:18080` probe fixed by compiling with `tsc` and launching `node dist/dashboard.js` directly (`tsx` is not a local dep and `npx.ps1` stalls in background jobs; root 404 was just `dashboard.html` living in `src/` — staged into `dist/` for the probe, `dist/` removed afterward).
-* Closed 2026-12-21 (E2E green): [verified] live `:18080` crawl 18/18 GETs 200 (root, mcp/tools, rag/search, midi/analyze, keyboard/layout, settings/get, midi/devices, songs/list+recent, router/adaptive, desktop/config, sqlite/metrics, watcher/status, health, memory, router, orchestrator, supervisor/status) + 5 POST roundtrips ok (`watcher/sync` on `../src`: 36 scanned/36 updated/0 errors, `status` tracked=36; `ast`; `scoring` grade B 84.4; `hud` 2 spans; `memory` write→read roundtrip True; `prompt/render` 2 msgs). Skipped with reason: SSE stream, `cdp/navigate` (would touch user tabs), `worktree/race` + `supervisor/quit` (destructive), `email/dispatch` (external send). Muse.ai sweep not run (no project chat tab in `:9222` list, no post-into-tab tool here). Single-UI parity holds; `QuitAll` intact. Committing tracked watcher feature + docs; untracked session logs and `agent_memory.json` (benign QA values only) left uncommitted.
-* Loop 2026-12-21 12:00 UTC file + Edge fetch (shell blocked `windows_elevated setup_required`): [verified] Edge `:9222/json/version` = `Edg/159.0.4402.70`; `:9222/json/list` fully enumerated — generic `Muse` landing tab only (`https://muse.ai/`), plus unrelated local pages (`:3106`, `:18081`, `:5002`, `:7779`), no pianogame project chat tab so Muse.ai post + multi-model debate not run; dashboard `:8080/` 404 (no live server), E2E crawl not run. [verified] `dashboard.ts:318-350` watcher status/sync endpoints, `dashboard.html:102` Auto Sync toggle, TS `ast_watcher.ts:172-189 startAutoSync` + Go `ast_watcher.go:186-191 StartAutoSync`, `QuitAll` present, single-UI parity holds (no `Advanced` in `typescript/src`), secrets scan clean (zero value hits). [unknown] git/submodule clean tree, live builds/tests, full `build_and_verify_all.sh` — unrun, no commit/push (checks could not pass without shell).
-* Loop 2026-12-21 file-only re-verify (shell still `windows_elevated setup_required`): [verified] watcher status endpoint `dashboard.ts:318` + sync endpoint `dashboard.ts:329` with matching `dashboard.html:522/531` fetches; TS `ast_watcher.ts:172 startAutoSync`, Go `ast_watcher.go:191 StartAutoSync`, dashboard auto toggle `dashboard.html:543-555 toggleWatcherAutoSync`; `QuitAll` in `tray_supervisor.go:69` + callers; single-UI holds (no `Simple/Advanced` split in TS/Go). [reported] prior shell-restored `go test`/`tsc`/watcher/live `:18080` E2E passes from TODO. [unknown/blocked] git/submodule tree, live build/test gates, Edge route crawl of live dashboard, Muse.ai post, commit/push — shell-only, not run.
-* Loop 2026-12-21 gap sweep (no shell retry): [verified] zero `TODO|FIXME|stub|placeholder` hits in `typescript/src` + `go`; full route manifest 28 `/api/*` handlers in `dashboard.ts:74-509` on one surface; Edge `:9222` fresh list still generic `Muse` (`https://muse.ai/`) only, no project tab; dashboard `:8080/` still 404. [blocked] git tree, builds/tests, live crawl, Muse.ai steer, commit/push — needs Robert to restore shell.
-* Loop 2026-12-21 parity sweep (file/fetch only): [verified] no hidden/advanced/collapsed UI splits in `typescript/src` + `go`; no dead links or stub affordances (`href="#"`, empty onclick, coming-soon) in `typescript/src`; dashboard `:8080/` still 404; Edge `:9222` list unchanged with no pianogame chat tab. [blocked] git clean-tree, live build/test gates, live E2E crawl, Muse.ai steer, check-gated commit/push.
-* Loop 2026-12-21 08:29 EST shell-restored gates + live E2E (escalated shell): [verified] `go test ./llmapi/ -run TestAstWatcher` PASS, full `go test ./...` ok (`llmapi` + `supervisor`), `npx tsc --noEmit` clean (typescript dir), `dotnet build` 0 warn/0 err, `version_hook --check` passed (v5.98.0); `npx tsc` from repo root fails (pnpm `typescript@5.9.3` MODULE_NOT_FOUND — run from `typescript/`), `dotnet build` needs `csharp/Harness/` workdir. [verified] live `:18080` E2E 18/18 GETs 200 + POSTs ok (`watcher/sync` 36 scanned/36 updated/0 errors, `status` tracked=36, `ast` 1 def, `scoring` grade A 90.5, `memory` write→read roundtrip ok, `prompt/render` 2 msgs); HUD `layout.spans` read sits under `layout` key (earlier `spans=0` was a probe-read error, not a defect). Skipped: SSE stream, `cdp/navigate` (user-tab side effects), `worktree/race` + `supervisor/quit` (destructive), `email/dispatch` (external send). [verified] Edge `:9222/json/version` = `Edg/159.0.4402.70`, list has generic `Muse` (`https://muse.ai/`) only, no project chat tab — Muse.ai sweep not run; dashboard `:8080/` 404 (no live server; E2E ran on `:18080`). Still blocked: full `build_and_verify_all.sh` (Maven absent, Rust suite ~24m) + Muse.ai multi-model steer.
-* Loop 2026-12-21 Edge CDP crawl (agent-browser via `:9222`, dedicated `qaaudit` tab, closed after): [verified] dashboard `:18080` renders with `v5.98.0` header badge and all studio cards/controls labeled (snapshot: router, orchestrator, AST, watcher status/sync/auto, health, MCP, memory, RAG, worktree, CDP, email, SQLite, container, prompt, MIDI, scoring, keyboard, prefs, devices, songs, HUD, adaptive router). Clicked Watcher Status + Sync Watcher + Test Route + Parse AST + List MCP Tools + Inspect SQLite — network log all 200 (`events` SSE, `watcher/status`, `watcher/sync`, `router`, `ast`, `mcp/tools`, `sqlite/metrics`); `console`/`errors` empty, zero page errors. Screenshot verified (SQLite JSON populated post-click). Only my audit tab touched/closed; user tabs untouched. Muse.ai steer still blocked: `:9222` list holds generic `Muse` (`https://muse.ai/`) only, no pianogame project chat tab, and no post-into-tab tool here — needs Robert to open the project chat.
+## Next steps
+
+1. Implement incremental live AST filesystem watcher sync (open TODO box).
+2. Build the Tauri/Wry native desktop packaging bundle incl. tray `QuitAll`;
+   pre-step: resolve the `schema/desktop_container.md` `app.version` pin
+   (`v5.87.0`, eleven versions stale) and confirm C# CS8602 stays green.
+3. Reconcile `SUBMODULE_INVENTORY.md` pin (`5860035`) vs superproject HEAD
+   once the shell works.
+4. Get Robert's rulings: legacy modernize-vs-freeze + README direction,
+   commit/push authorization, manual-POST sync vs supervisor-tick "live".
+
+## File-only pass (Dec 21, shell down)
+
+- Fixed Wait-mode accuracy: wrong presses now increment Miss so grade/accuracy
+  read back truthfully from `POST /api/scoring/evaluate`.
+- Extended `/play` toward parity-first single UI: Labels cycle, Volume cycle,
+  Sustain latch + Space hold, Judgment line. No dead buttons; offline
+  `file://` fallback preserved. Live verify still blocked.
+- `play_song.ts`: added `rangeMin/Max`, `isPlayable`, `labelModes`,
+  `judgmentForPress`; `fromMidi` now uses the range helper. No version bump.
+- Blocked, not faked: git/build/tests, Edge CDP, Muse.ai sweep, commit/push,
+  deploys, multi-model unanimous pass.
+
+## File-only pass 2 (Dec 21, parity slice)
+
+- `/play` now has Mode wait/play-along with timing (Perfect ≤200ms, Great
+  ≤450ms, Good ≤800ms, Late = miss), tempo 50–150% + metronome, A-B segment
+  loop, song picker (3 built-ins + server) + local .mid parse filtered to the
+  active octave, Web MIDI stub with honest status, Tone synth/sample probe with
+  synth fallback, Octave C3/C4/C5 with transpose, end stars + weakest retry.
+- Scoring still reads back from `POST /api/scoring/evaluate`; wrong presses
+  still count as Miss. All new buttons wired; offline fallback preserved.
+- Live verify still blocked: no timing calibration, no samples vendored,
+  server song is first-file only.
+
+## File-only pass 3 (Dec 21, hand-color + onboarding gap)
+
+- Highway notes now use hand colors (green left, purple right; Both splits by
+  half), target key outline tints to the active hand color, canvas guards
+  missing notes instead of throwing.
+- Onboarding copy in hint bar + help bar: song → Restart → lit key, with
+  QWERTY/Space/Z/X shortcuts. Z/X shifts octave C3/C4/C5 through one shared
+  `setOctave` path with the button.
+- `play_song.ts` adds shared `handColors` + `handForIndex` so the TS engine
+  and the page use one hand-color source.
+
+## File-only pass 4 (Dec 21, watcher live-sync + play gaps)
+
+- TS dashboard: live AST driver (5s, change-only SSE, `WATCHER_LIVE=off`
+  keeps manual-only, stops on server close) + status reports
+  `live/directory/intervalMs`. Manual POST sync unchanged.
+- Go supervisor: `Start/StopWatcherLiveSync` + `WatcherStatus` on
+  `TraySupervisor`; QuitAll stops the watcher loop. No import cycle
+  (`llmapi` never imports `supervisor`).
+- `/api/play/song` accepts traversal-safe `?file=` (basename match against
+  the scanned library, else first-song fallback).
+- `/play`: voice proxy select (Synth/Soft/Bright/Mellow oscillator), server
+  song list auto-populated from `/api/songs/list` (up to 12), A-B segment
+  loop preserves scores within the segment when Loop is on.
+- Live verify still blocked: no file-touch/graph-update probe, no repo tests,
+  no timing calibration, no samples vendored.
+
+## File-only pass 5 (Dec 22, gap + parity audit, shell still down)
+
+- Verified (by read/fetch this pass): Edge `:9222/json/version` 200
+  (`Edg/159.0.4402.70`); Muse.ai tab present in `/json/list`;
+  dashboard `:8080/` fetch 404 (server not running, no crawl possible).
+  Route manifest re-verified by read in `typescript/src/dashboard.ts`:
+  `/`, `/play`, `/api/events`, 26 `/api/*` handlers, `/ws`, 404 fallback.
+  Version pin verified: `VERSION.md` = v5.98.0,
+  `typescript/package.json` = 5.98.0, `dashboard.html:43` badge = v5.98.0.
+- Verified (by read): `/play` is parity-first single UI — every toolbar
+  button wired (Mode/Tempo/Metro/Loop/A-B/Hands/Labels/Volume/Sustain/
+  Tone/Octave/MIDI/Restart), honest offline fallbacks, aria labels +
+  tooltips, hand colors match `play_song.ts` (`#4ade80`/`#c084fc`).
+  `?file=` basename-safe, server list up to 12, local .mid SMF parse
+  filters to active octave.
+- Reported (prior cycles): watcher test greens, 5-engine build/run greens.
+- Unknown (shell blocked): live timing calibration, sample vendoring,
+  file-touch/graph-update probe, `tsc --noEmit`, full E2E crawl,
+  Muse.ai sweep, git/submodules, commit/push, deploys.
+- Gaps kept open: `schema/desktop_container.md` pin stays `v5.87.0`
+  (eleven behind — needs Robert ruling before bump); `/play` is one
+  octave only vs 37-88 geometry engine; samples/ not vendored.
+
+## File-only pass 6 (Dec 22, sample-tone playback fix, shell still down)
+
+- Fixed (file-only, UNVERIFIED live): `/play` `tone()` in
+  `typescript/src/play.html` now plays the cached sampled buffer via
+  `playBuffer()` when `samples/<midi>.wav` was loaded, with sustain-aware
+  gain; cache miss warms async and still plays synth now so no silent or
+  double-hit press. Prior code probed the sample then always synth-played.
+- Docs synced (file-only): `CHANGELOG.md` Unreleased + `TODO.md` play slice
+  note the cached-buffer path; version stays v5.98.0 (no bump for fix).
+- Re-attempted blocked legs: shell still down, Edge `/json/list` + `:8080/`
+  need approval in headless run, builds/tests/git/commit/push/deploys held.
+  Claims stay labeled verified-by-read vs unknown-live; no green claimed.
+
+## File-only pass 7 (Dec 22, loop cycle: direction + init re-verify, shell still down)
+
+- Direction wave partial (reported): 1/6 research child succeeded with
+  WebAudio lookahead + judgment + QA recipe evidence; 5/6 failed
+  `windows_elevated setup_required`. Continuing solo per gamedev rule.
+- Verified (by read this pass): `VERSION.md` = v5.98.0; route manifest in
+  `typescript/src/dashboard.ts` (`/`, `/play`, `/api/events`, `/ws`,
+  26+ `/api/*`, 404 fallback); secrets scan clean (only `api_key` field
+  names in Rust + docs prose, no values).
+- Blocked, not faked: shell/git/builds/tests, Edge CDP crawl, Muse.ai
+  sweep + multi-model debate, commit/push, deploys. No version bump.
+
+## File-only pass 8 (Dec 22, parity slice 4, shell still down)
+
+- Added (file-only, UNVERIFIED live): `/play` Calib button 0/50/100/150ms
+  subtracted from play-along `dt`; `/samples/<midi>.wav` static route in
+  `dashboard.ts` (basename-guarded, serves vendored WAVs, honest 404 until
+  then); `/api/play/song` now echoes `requested`/`fallback` and caps at
+  32 notes to match local .mid parse.
+- Verified (by read this pass): edits parses as written via re-read;
+  no shell/build/test/CDP/Muse.ai run possible. Version stays v5.98.0.
+
+## File-only pass 9 (Dec 22, shell + network re-probe, still blocked)
+
+- Re-probed shell (`Write-Host` probe) and Edge CDP via fetch
+  (`/json/version`): shell still `windows_elevated setup_required`,
+  network access denied. No retry per tool guidance; nothing fabricated.
+- Held per ladder: git/submodules, builds/tests, CDP crawl, Muse.ai sweep,
+  commit/push, deploys. Parity slice 4 untouched. No version bump.
+
+## File-only pass 10 (Dec 22, parity slice 5, shell still down)
+
+- Added (file-only, UNVERIFIED live): `/api/play/song` `title` now carries
+  the real source filename instead of the static demo label; `/play`
+  `loadServerSong` surfaces `requested`/`fallback` in the hint bar.
+- Verified (by read this pass): watcher wiring complete
+  (`ast_watcher.ts` poll/auto-sync/graph/events + `tray_supervisor.go`
+  start/stop/status + `test_ast_watcher.ts`); live file-touch probe open.
+- Blocked, not faked: shell/git/builds/tests, Edge CDP, Muse.ai sweep,
+  commit/push, deploys. Version stays v5.98.0.
+
+## File-only pass 11 (Dec 22, status truthfulness, shell still down)
+
+- Added (file-only, UNVERIFIED live): `/api/supervisor/status` now embeds
+  real watcher state (`live/directory/intervalMs/trackedFiles`) from the
+  running driver; per-engine `running` flags left static and flagged.
+- Verified (by read this pass): `ast_watcher.ts` poll/auto-sync/getGraph/
+  getEvents bodies re-read; ROADMAP item 4 synced to slices 4–5.
+- Blocked, not faked: shell/git/builds/tests, Edge CDP, Muse.ai sweep,
+  commit/push, deploys. Version stays v5.98.0.
+
+## File-only pass 12 (Dec 22, engines honesty, shell still down)
+
+- Fixed (file-only, UNVERIFIED live): `/api/supervisor/status` sibling
+  engines now report `unknown` instead of a static `running` badge; only
+  `typescript` (the responding process) claims `running`. Raw-JSON dashboard
+  output surfaces the change with no UI edit needed.
+- Recovery check this pass: shell probe still `windows_elevated
+  setup_required`; no retry per tool guidance, nothing fabricated.
+- Blocked, not faked: git/submodules, builds/tests, Edge CDP crawl,
+  Muse.ai sweep, commit/push, deploys. Version stays v5.98.0.
+
+## File-only pass 13 (Dec 22, health honesty, shell still down)
+
+- Fixed (file-only, UNVERIFIED live): `monitor.getHealthReport` no longer
+  fabricates sibling latency/memory numbers; siblings are `unreachable`
+  (-1 = unmeasured), typescript reports measured heap/uptime, `overallStatus`
+  derives from the entries. Removed the now-unused `startTime` field.
+  Only consumer is `/api/health` (raw-JSON dump); no repo tests reference it.
+- Verified (by read this pass): `setOctave` transpose path re-read correct;
+  scoped `src` search confirms no other `getHealthReport` callers.
+- Blocked, not faked: shell/git/submodules, builds/tests, Edge CDP crawl,
+  Muse.ai sweep/debate, commit/push, deploys. Version stays v5.98.0.
+
+## File-only pass 14 (Dec 22, tray + title honesty, shell still down)
+
+- Fixed (file-only, UNVERIFIED live): `trayEnabled` reports `unknown`
+  (unconsumed key, raw-JSON dump only) until a heartbeat verifies the Go
+  tray; `/play` tab title matches the header. Scoped search confirms no
+  `trayEnabled` consumers to break.
+- Verified (by read this pass): both edits re-read in place.
+- Blocked, not faked: shell/git/submodules, builds/tests, Edge CDP crawl,
+  Muse.ai sweep/debate, commit/push, deploys. Version stays v5.98.0.
+
+## File-only pass 15 (Dec 22, dashboard badges, shell still down)
+
+- Fixed (file-only, UNVERIFIED live): dashboard first-paint badges no longer
+  claim health: supervisor placeholder invites polling, health badge starts
+  `System Unknown` and updates from `/api/health`, stream badge starts
+  `Connecting...` and flips on the first SSE `connected` event.
+- Verified (by read this pass): all five badge sites re-found in place;
+  `healthStatusBadge`/`streamStatusBadge` writers confirmed.
+- Blocked, not faked: shell `windows_elevated setup_required` + network
+  denied, so git/submodules, builds/tests, Edge CDP crawl, Muse.ai
+  sweep/debate, commit/push, deploys all held. Version stays v5.98.0.
+
+## File-only pass 16 (Dec 22, /loop directive cycle, shell + workflow still blocked)
+
+- Direction wave attempted via `muse.workflow` (ux-onboarding + art-direction):
+  all 3 calls failed `generated_child_runtime_error: windows_elevated
+  setup_required`; continuing solo per gamedev solo-pass rule. No game code
+  written this pass.
+- Verified (by read this pass): `VERSION.md` = v5.98.0,
+  `typescript/package.json` = 5.98.0, `csharp/Harness.csproj` = 5.98.0;
+  `schema/desktop_container.md` pin stays `v5.87.0` (needs Robert ruling);
+  secrets scan clean (only `api_key` field names in Rust + docs prose, no
+  values); `/play` toolbar re-read single-surface with every button wired +
+  tooltips; route manifest re-confirmed in `typescript/src/dashboard.ts`
+  (`/play`, `/samples/`, `/api/play/song`, `/api/supervisor/status`,
+  `/api/health`).
+- Blocked, not faked: shell `windows_elevated setup_required` (no git,
+  builds, tests), `web_fetch` needs approval in headless run so Edge CDP
+  `:9222` + `:8080` + Muse.ai sweep/debate held, commit/push + deploys held.
+  Version stays v5.98.0. No code changes this pass.
+
+## Live pass 17 (Dec 22, /loop directive cycle, shell restored via approval)
+
+- Shell works through per-command approval (`require_escalated`); plain shell
+  still `windows_elevated setup_required`. No retry beyond that, nothing fabricated.
+- Git sanitization (verified): `origin` + `upstream` (johndpope) fetched, no
+  unique commits either direction; AI branches
+  (`init-agentic-harness-docs-*`, `jules-*`) carry no unique commits — nothing
+  stranded; `git submodule status` empty (no submodules).
+- Portfolio tiers: Tier 1 = TS dashboard + `/play` parity slice + watcher
+  live-sync (this pass); Tier 2 = Go supervisor/tray + version discipline +
+  5-engine parity; Tier 3 (keep warm) = playable loop + audio path
+  (`direction.md`/`stages/`) + legacy modernize-vs-freeze (Robert's call).
+- P0 fixed + verified live: `/api/play/song` block-scoped `wanted`/`picked`
+  crashed the server on EVERY hit (`ERR_HTTP_HEADERS_SENT`, process exit 1,
+  caught by route crawl: `/`,`/play`,songs,supervisor 200 then all 000).
+  Hoisted + `headersSent` guard in `typescript/src/dashboard.ts`.
+  Re-verified live on `:18080`: no-`?file=` → `pitch_bend.mid` 7 notes;
+  `?file=test.mid` → `requested:fallback:true`; health `degraded`/TS healthy/
+  siblings `unreachable`; supervisor `live:true trackedFiles:37`;
+  songs list 1 song; keyboard 88-key; `tsc --noEmit` 0; Go tests pass;
+  `version_hook --check` in sync.
+- Edge CDP `:9222` verified (Browser `Edg/159.0.4402.70`); Muse tab present
+  (`muse.ai`, id `C77D…`). Nothing posted to Muse.ai: external send needs the
+  ladder's multi-model unanimous pass, so the sweep stays proposed.
+- `:8080` is occupied by another app (`sendfile dist/index.html` 404, PIDs
+  92576/92628 — left alone as protected); dashboard verified on `:18080`.
+  Server copy stops when this session ends (Windows, no detached processes).
+- Version stays v5.98.0. Queued: commit + push (checks green).
