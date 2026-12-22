@@ -63,6 +63,14 @@ See `VERSION.md` for the current active version string.
   start/stop/status with QuitAll teardown. UNVERIFIED live.
 * `/play` parity slice 4: voice proxy select, server song list + `?file=`
   choice, A-B segment loop preserving scores. UNVERIFIED live.
+* `/api/play/song` fallback shape (file-only, verified by read): error catch
+  now echoes `requested`/`fallback:false` with demo source so the failure
+  path matches the success contract; no version bump.
+* `/api/play/song` outer-catch scope (P0, live-verified `:18080` this pass):
+  the catch read `wanted` declared inside the outer `try`, so `tsc --noEmit`
+  failed (`TS2304`); hoisted `let wanted` above the `try` and dropped the
+  inner duplicate. `tsc` 0, `?file=test.mid` echoes `requested`/`fallback:true`,
+  scoring `8/2/1/5` roundtrips `85.5% B`, malformed posts fail honestly.
 
 ## [v5.98.0]
 

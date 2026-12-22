@@ -578,6 +578,7 @@ export function createDashboardServer(port: number = 8080) {
     // Reuses MidiAnalyzer extraction + SongLibraryEngine scan + PlaySongEngine
     // hands/sections; harness routes above and below are untouched.
     if (url.pathname === "/api/play/song") {
+      let wanted = "";
       try {
         const demo = PlaySongEngine.getHands();
         let library: { count: number; directory: string } = { count: 0, directory: "legacy/testing" };
@@ -585,7 +586,6 @@ export function createDashboardServer(port: number = 8080) {
         let notes = demo.both;
         let hands = { left: demo.left, right: demo.right };
         let source = "demo C-major exercise C4-C5";
-        let wanted = "";
         let picked: { filename: string; path: string } | undefined = undefined;
         try {
           const dirPath = path.resolve(__dirname, "../../legacy/testing");
@@ -622,7 +622,7 @@ export function createDashboardServer(port: number = 8080) {
       } catch (err: any) {
         if (res.headersSent) return res.end();
         res.writeHead(200, { "Content-Type": "application/json" });
-        return res.end(JSON.stringify({ status: "ok", title: "C-major exercise C4-C5", notes: PlaySongEngine.getOctave() }));
+        return res.end(JSON.stringify({ status: "ok", title: "C-major exercise C4-C5", source: "demo C-major exercise C4-C5", requested: wanted || null, fallback: false, notes: PlaySongEngine.getOctave() }));
       }
     }
 

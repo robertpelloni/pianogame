@@ -421,3 +421,53 @@
   P2 desktop pin v5.87.0 (needs Robert ruling), legacy fate, held Muse.ai
   sweep, held deploys, held email/dispatch live probe.
 - Version stays v5.98.0. Commit/push queued below (checks green).
+
+## Live pass 25 (Dec 22, Tier-1 parity slice + docs governance, file-only + CDP probe)
+
+- Fixed (file-only, verified by read): `/api/play/song` error catch now
+  returns `requested`/`fallback:false` + demo source so the failure shape
+  matches the success contract (`requested`/`fallback`/title/source).
+  Re-read in place; no shell build/test possible this pass.
+- Verified (by read): `/play` single-surface holds — every toolbar button
+  wired (Mode/Tempo/Metro/Calib/Loop/A-B/Hands/Labels/Volume/Sustain/Tone/
+  Octave/MIDI/Restart), song picker + local .mid + voice proxy + MIDI stub
+  all honest offline fallbacks, no TODO/FIXME/stub hits in
+  `play.html`/`dashboard.ts`. Secrets scan clean (only docs prose).
+- Live verification via `web_fetch` (verified): Edge `:9222/json/version`
+  200 (`Edg/159.0.4402.70`); `:9222/json/list` 200 with Muse.ai tab
+  (`Chat — Bobbi`, `muse.ai/thread/841f6c0d…`, id `C77D…`). Nothing posted
+  to Muse.ai per ladder (external send needs unanimous pass).
+- Live verification (reported FAIL, server down): `:18080/` + `/play` +
+  `/api/health` + `/api/supervisor/status` + `/api/play/song` all refused
+  (no listener — this session's copy stopped at session end, Windows);
+  `:8080/` 404 (other app, not this dashboard).
+- Pass/fail matrix: CDP 2/2 pass; dashboard routes 0/6 (down, not broken);
+  Muse.ai sweep held; shell git/builds/tests held (`windows_elevated
+  setup_required`). P0 none open by file evidence; P1 samples + calib feel;
+  P2 desktop pin, legacy fate, held deploys. Version stays v5.98.0.
+
+## Live pass 26 (Dec 22, /loop: P0 scope fix + live E2E on :18080, CDP :9222)
+
+- P0 fixed + verified live: outer catch read try-scoped `wanted`
+  (`TS2304`, `tsc` exit 2); hoisted `let wanted` above the `try` in
+  `typescript/src/dashboard.ts`, removed the inner duplicate. `tsc --noEmit`
+  0; Go tests pass; `version_hook --check` in sync; `test_ast_watcher` /
+  `test_track_scoring` / `test_midi_analyzer` pass (pitch_bend 844/253).
+- Dashboard live `:18080` (this session's copies, cleaned after): `/` 200,
+  `/play` 200, `play/song` 200 (`pitch_bend.mid` 7 notes, `requested:null`),
+  `?file=test.mid` 200 (`requested:test.mid fallback:true`), songs/list 1,
+  keyboard 88-key, mcp/tools 2, `samples/60.wav` honest 404, supervisor
+  `trayEnabled unknown`/siblings `unknown`/TS `running`/watcher
+  `live:true trackedFiles:37`, health `degraded`/TS healthy/siblings
+  `unreachable`, scoring `8/2/1/5` → `85.5% B`, malformed posts fail honestly.
+  No backend exceptions; listener verified as own `tsx src/dashboard.ts`
+  PIDs (24724/74640/89500) and stopped — `:18080` silent after.
+- Edge CDP `:9222` verified (`Edg/159.0.4402.70`, Protocol 1.3); Muse.ai tab
+  present (`muse.ai/thread/841f6c0d…`). Nothing posted per ladder (external
+  send needs automated checks + unanimous 2+ models). `email/dispatch` not
+  posted live for the same reason. Deploys held (need unanimous pass + Robert).
+- Git sanitization: origin + upstream fetched, in sync upstream-side
+  (`origin` 206 ahead of `johndpope` fork — ours, not theirs); AI branches
+  carry no unique commits; no submodules. P1 samples/calib feel; P2 desktop
+  pin, legacy fate, held Muse.ai sweep/deploys. Version stays v5.98.0.
+  Queued: commit + push (checks green).
