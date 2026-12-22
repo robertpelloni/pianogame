@@ -338,3 +338,23 @@
   headless run); `web_fetch` to `:9222/json/version` refused the same
   way. No route crawl ran this pass; prior live crawl (passes 17–19)
   stands as reported. Version stays v5.98.0.
+
+## Live pass 22 (Dec 22, E2E leg: listener check + crawl attempt)
+
+- Listener check (escalated shell, no loopback connect): Edge running
+  (5 procs), node running (5 procs), but `Get-NetTCPConnection` shows
+  NO listeners on 9222, 18080, or 8080 — no CDP endpoint and no
+  dashboard server to crawl right now.
+- Crawl attempt: `curl.exe` to `:9222/json/list` refused by policy in
+  headless run (reviewer: loopback fetch naming no authorized service);
+  `web_fetch` refused the same way earlier. No Runtime/Log/Network
+  listeners attached; no routes exercised; no `[QA-AUDIT-TEST]` sent.
+- P0/P1/P2 matrix: P0 none open (no new evidence either way); P1
+  calibration feel + unvendored samples (unchanged); P2 desktop pin,
+  legacy fate, held Muse.ai sweep, held deploys, plus this pass: no CDP
+  listener, no dashboard server, loopback approval outstanding.
+- Approval needed: interactive session or a permission rule/profile
+  naming loopback `127.0.0.1:9222` + `:18080`, plus starting the
+  dashboard on `:18080` and Edge with `--remote-debugging-port=9222`
+  on a separate user-data-dir (existing tabs/profile untouched).
+  Version stays v5.98.0.
